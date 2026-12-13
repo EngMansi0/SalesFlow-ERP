@@ -1,0 +1,68 @@
+@page
+@model SalesInventory.Web.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = L.T("الأصناف", "Products");
+    var canEdit = Model.Can(Perms.ManageProducts);
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("البيانات الأساسية", "Master data") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("الأصناف وأسعارها وأرصدتها المحسوبة من حركات المخزون.", "Products, prices and stock computed from movements.")</p></div>
+    @if (canEdit) { <div class="head-actions"><a class="btn btn-primary" href="/Products/Edit"><svg class="ico"><use href="#i-plus"/></svg>@L.T("صنف جديد", "New product")</a></div> }
+</div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("الكود، الاسم أو الباركود", "Code, name or barcode")" />
+            <select class="form-select" name="categoryId">
+                <option value="">@L.T("كل التصنيفات", "All categories")</option>
+                @foreach (var c in Model.CategoryList) { <option value="@c.Value" selected="@(c.Value == Model.CategoryId?.ToString())">@c.Text</option> }
+            </select>
+            <select class="form-select" name="status">
+                <option value="">@L.T("كل الحالات", "All")</option>
+                <option value="active" selected="@(Model.Status == "active")">@L.T("نشط", "Active")</option>
+                <option value="inactive" selected="@(Model.Status == "inactive")">@L.T("موقوف", "Inactive")</option>
+                <option value="low" selected="@(Model.Status == "low")">@L.T("تحت حد الطلب", "Low stock")</option>
+            </select>
+            <select class="form-select" name="sort">
+                <option value="">@L.T("ترتيب بالكود", "Sort by code")</option>
+                <option value="name" selected="@(Model.Sort == "name")">@L.T("بالاسم", "By name")</option>
+                <option value="stock" selected="@(Model.Sort == "stock")">@L.T("بالرصيد", "By stock")</option>
+                <option value="price" selected="@(Model.Sort == "price")">@L.T("بالسعر", "By price")</option>
+            </select>
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد أصناف مطابقة.", "No matching products.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("الصنف", "Product")</th><th>@L.T("التصنيف", "Category")</th><th>@L.T("الوحدة", "Unit")</th><th class="num">@L.T("سعر الشراء", "Cost")</th><th class="num">@L.T("سعر البيع", "Price")</th><th class="num">@L.T("الرصيد", "Stock")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Data.Items)
+                {
+                    <tr>
+                        <td class="code">@r.Code</td>
+                        <td><a class="fw-semibold" href="/Products/Details/@r.Id">@r.Name</a>@if (r.Barcode != null) { <div class="muted small">@r.Barcode</div> }</td>
+                        <td>@r.Category</td><td>@r.Unit</td>
+                        <td class="num">@L.Money(r.Purchase)</td><td class="num">@L.Money(r.Sale)</td>
+                        <td class="num fw-semibold">@L.Qty(r.Stock) @if (r.Stock <= r.Min) { <span class="badge-x b-red ms-1">@L.T("منخفض", "Low")</span> }</td>
+                        <td>@if (r.Active) { <span class="badge-x b-green">@L.T("نشط", "Active")</span> } else { <span class="badge-x b-gray">@L.T("موقوف", "Inactive")</span> }</td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-light-x" href="/Products/Details/@r.Id" title="@L.T("كارت الصنف", "Stock card")"><svg class="ico"><use href="#i-eye"/></svg></a>
+                                @if (canEdit)
+                                {
+                                    <a class="btn btn-sm btn-light-x" href="/Products/Edit/@r.Id"><svg class="ico"><use href="#i-edit"/></svg></a>
+                                    <form method="post" asp-page-handler="Toggle" asp-route-id="@r.Id" asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status" asp-route-sort="@Model.Sort" asp-route-p="@Model.P"><button class="btn btn-sm btn-light-x" type="submit" data-confirm="@L.T("تأكيد تغيير حالة الصنف؟", "Change product status?")">@(r.Active ? L.T("إيقاف", "Deactivate") : L.T("تفعيل", "Activate"))</button></form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

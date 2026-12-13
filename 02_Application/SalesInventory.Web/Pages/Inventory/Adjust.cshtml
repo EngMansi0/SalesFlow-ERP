@@ -1,0 +1,35 @@
+@page
+@model SalesInventory.Web.Pages.Inventory.AdjustModel
+@{ ViewData["Title"] = L.T("أرصدة افتتاحية وتسويات", "Opening balances & adjustments"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("المخزون", "Inventory") / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("كل تسوية تُسجَّل كحركة مستقلة مع السبب، ولا يُعدَّل أي رصيد مباشرة.", "Each adjustment is its own movement with a reason; balances are never edited directly.")</p></div></div>
+<div class="grid-2">
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("آخر التسويات اليدوية", "Recent manual movements")</h3></div>
+        @if (Model.Recent.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد تسويات يدوية بعد.", "No manual movements yet.")" /> }
+        else
+        {
+            <div class="table-wrap"><table class="table-x">
+                <thead><tr><th>@L.T("التاريخ", "Date")</th><th>@L.T("الصنف", "Product")</th><th>@L.T("النوع", "Type")</th><th class="num">@L.T("الكمية", "Qty")</th><th>@L.T("السبب", "Reason")</th></tr></thead>
+                @foreach (var m in Model.Recent) { <tr><td>@L.Date(m.Date)</td><td>@m.Product</td><td>@L.Movement(m.Type)</td><td class="num @(m.In > 0 ? "text-success" : "text-danger")">@(m.In > 0 ? "+" + L.Qty(m.In) : "−" + L.Qty(m.Out))</td><td class="muted">@m.Notes</td></tr> }
+            </table></div>
+        }
+    </div>
+    <form method="post" class="card-x">
+        <div class="card-head"><h3>@L.T("حركة جديدة", "New movement")</h3></div>
+        <div class="card-body-x">
+            <div class="mb-3"><label class="form-label">@L.T("الصنف", "Product")</label><select class="form-select" asp-for="Input.ProductID" asp-items="Model.ProductList"><option value="0">—</option></select><span asp-validation-for="Input.ProductID" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">@L.T("المخزن", "Warehouse")</label><select class="form-select" asp-for="Input.WarehouseID" asp-items="Model.WarehouseList"></select></div>
+            <div class="mb-3"><label class="form-label">@L.T("نوع الحركة", "Type")</label>
+                <select class="form-select" asp-for="Input.Type">
+                    <option value="Opening">@L.Movement("Opening")</option>
+                    <option value="AdjustmentIn">@L.Movement("AdjustmentIn")</option>
+                    <option value="AdjustmentOut">@L.Movement("AdjustmentOut")</option>
+                </select></div>
+            <div class="mb-3"><label class="form-label">@L.T("الكمية", "Quantity")</label><input class="form-control" asp-for="Input.Quantity" type="number" step="0.001" min="0.001" /><span asp-validation-for="Input.Quantity" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">@L.T("السبب", "Reason")</label><input class="form-control" asp-for="Input.Notes" placeholder="@L.T("مثال: جرد فعلي / تالف", "e.g. stock count / damaged")" /><span asp-validation-for="Input.Notes" class="text-danger"></span></div>
+            <button class="btn btn-primary" type="submit" data-confirm="@L.T("تسجيل حركة المخزون؟", "Record this movement?")"><svg class="ico"><use href="#i-check"/></svg>@L.T("تسجيل", "Record")</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

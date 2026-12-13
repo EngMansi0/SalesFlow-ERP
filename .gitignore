@@ -1,0 +1,34 @@
+# ---- build output ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# ---- machine-specific settings & secrets (written by setup.ps1, never committed) ----
+appsettings.Local.json
+**/LOCAL_CREDENTIALS.md
+*.pfx
+.env
+
+# ---- database backups ----
+*.bak
+*.mdf
+*.ldf
+01_Database/Backup/
+
+# ---- local working copies and audit snapshots ----
+05_Testing/Backup_*/
+05_Testing/Before_*/
+05_Testing/UI_Backup_*/
+05_Testing/Products_Module_Backup_*/
+05_Testing/EF_Integration_*/
+05_Testing/*_2026121?_*.txt
+05_Testing/*_2026121?_*.sql
+04_Delivery/Delivery_Document.html
+
+# ---- OS / editors ----
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/

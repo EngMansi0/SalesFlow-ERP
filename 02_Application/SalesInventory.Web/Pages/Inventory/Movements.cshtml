@@ -1,0 +1,39 @@
+@page
+@model SalesInventory.Web.Pages.Inventory.MovementsModel
+@{ ViewData["Title"] = L.T("حركات المخزون", "Stock movements"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("المخزون", "Inventory") / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("كل حركة وارد أو منصرف مسجلة في النظام مع مرجعها.", "Every in/out movement with its source document.")</p></div></div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("الصنف أو الملاحظات", "Product or notes")" />
+            <select class="form-select" name="type"><option value="">@L.T("كل الأنواع", "All types")</option>@foreach (var t in SalesInventory.Web.Pages.Inventory.MovementsModel.Types) { <option value="@t" selected="@(Model.Type == t)">@L.Movement(t)</option> }</select>
+            <select class="form-select" name="warehouseId"><option value="">@L.T("كل المخازن", "All warehouses")</option>@foreach (var w in Model.WarehouseList) { <option value="@w.Value" selected="@(w.Value == Model.WarehouseId?.ToString())">@w.Text</option> }</select>
+            <input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+            <input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد حركات مطابقة.", "No matching movements.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>#</th><th>@L.T("التاريخ", "Date")</th><th>@L.T("الصنف", "Product")</th><th>@L.T("المخزن", "Warehouse")</th><th>@L.T("النوع", "Type")</th><th class="num">@L.T("وارد", "In")</th><th class="num">@L.T("منصرف", "Out")</th><th>@L.T("المرجع / ملاحظات", "Reference / notes")</th></tr></thead>
+                <tbody>
+                @foreach (var m in Model.Data.Items)
+                {
+                    var link = SalesInventory.Web.Pages.Products.DetailsModel.RefLink(m.RefType, m.RefId);
+                    <tr>
+                        <td class="muted">@m.Id</td><td>@L.Date(m.Date)</td><td><a href="/Products/Details/@m.ProductID">@m.Product</a></td><td>@m.Warehouse</td>
+                        <td><span class="badge-x @(m.In > 0 ? "b-green" : "b-red")">@L.Movement(m.Type)</span></td>
+                        <td class="num text-success">@(m.In > 0 ? L.Qty(m.In) : "")</td><td class="num text-danger">@(m.Out > 0 ? L.Qty(m.Out) : "")</td>
+                        <td>@if (link != "") { <a href="@link">@m.Notes</a> } else { <span class="muted">@m.Notes</span> }</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

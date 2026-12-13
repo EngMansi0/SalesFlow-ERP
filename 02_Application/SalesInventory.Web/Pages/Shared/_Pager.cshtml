@@ -1,0 +1,25 @@
+@model (int Page, int Pages, int Total)
+@{
+    string Url(int p)
+    {
+        var q = Context.Request.Query.Where(kv => kv.Key != "p").Select(kv => $"{kv.Key}={Uri.EscapeDataString(kv.Value.ToString())}").ToList();
+        q.Add($"p={p}");
+        return Context.Request.Path + "?" + string.Join("&", q);
+    }
+    var from = Math.Max(1, Model.Page - 2);
+    var to = Math.Min(Model.Pages, Model.Page + 2);
+}
+<div class="pager">
+    <span>@L.T($"إجمالي السجلات: {Model.Total}", $"Total records: {Model.Total}")</span>
+    @if (Model.Pages > 1)
+    {
+        <div class="pg">
+            @if (Model.Page > 1) { <a href="@Url(Model.Page - 1)">‹</a> }
+            @for (var i = from; i <= to; i++)
+            {
+                if (i == Model.Page) { <span class="cur">@i</span> } else { <a href="@Url(i)">@i</a> }
+            }
+            @if (Model.Page < Model.Pages) { <a href="@Url(Model.Page + 1)">›</a> }
+        </div>
+    }
+</div>

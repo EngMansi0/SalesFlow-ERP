@@ -1,0 +1,23 @@
+@model ReportResult
+@if (Model.Rows.Count == 0)
+{
+    <partial name="_Empty" model="@L.T("لا توجد بيانات في هذه الفترة.", "No data in this period.")" />
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table-x doc-table">
+            <thead><tr>@foreach (var c in Model.Columns) { <th class="@(c.Align == Align.Num ? "num" : "")">@c.Title</th> }</tr></thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>@for (var i = 0; i < r.Length; i++) { <td class="@(Model.Columns[i].Align == Align.Num ? "num" : "")">@r[i]</td> }</tr>
+            }
+            </tbody>
+            @if (Model.Totals != null)
+            {
+                <tfoot><tr>@for (var i = 0; i < Model.Totals.Length; i++) { <td class="@(Model.Columns[i].Align == Align.Num ? "num" : "")">@Model.Totals[i]</td> }</tr></tfoot>
+            }
+        </table>
+    </div>
+}

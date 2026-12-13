@@ -1,0 +1,15 @@
+@if (TempData["Success"] is string ok)
+{
+    <div class="toast-x toast-ok" role="status"><svg class="ico"><use href="#i-check"/></svg><span>@ok</span></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="toast-x toast-err" role="alert"><svg class="ico"><use href="#i-alert"/></svg><span>@err</span></div>
+}
+@{
+    var modelErrors = ViewContext.ModelState.Where(m => m.Key == string.Empty).SelectMany(m => m.Value!.Errors).Select(e => e.ErrorMessage).ToList();
+}
+@if (modelErrors.Count > 0)
+{
+    <div class="toast-x toast-err" role="alert"><svg class="ico"><use href="#i-alert"/></svg><span>@string.Join(" ", modelErrors)</span></div>
+}

@@ -1,0 +1,54 @@
+@page
+@model SalesInventory.Web.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = L.T("العملاء", "Customers");
+    var canEdit = Model.Can(Perms.ManageCustomers);
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("البيانات الأساسية", "Master data") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("بيانات العملاء وأرصدتهم المستحقة.", "Customer records and outstanding balances.")</p></div>
+    @if (canEdit) { <div class="head-actions"><a class="btn btn-primary" href="/Customers/Edit"><svg class="ico"><use href="#i-plus"/></svg>@L.T("عميل جديد", "New customer")</a></div> }
+</div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("الكود، الاسم أو الهاتف", "Code, name or phone")" />
+            <select class="form-select" name="status">
+                <option value="">@L.T("كل الحالات", "All")</option>
+                <option value="active" selected="@(Model.Status == "active")">@L.T("نشط", "Active")</option>
+                <option value="inactive" selected="@(Model.Status == "inactive")">@L.T("موقوف", "Inactive")</option>
+            </select>
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا يوجد عملاء مطابقون.", "No matching customers.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("العميل", "Customer")</th><th>@L.T("الهاتف", "Phone")</th><th>@L.T("البريد", "Email")</th><th class="num">@L.T("فواتير", "Invoices")</th><th class="num">@L.T("الرصيد المستحق", "Balance")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Data.Items)
+                {
+                    <tr>
+                        <td class="code">@r.Code</td><td class="fw-semibold"><a href="/Customers/Details/@r.Id">@r.Name</a></td><td>@r.Phone</td><td class="muted">@r.Email</td>
+                        <td class="num">@r.Invoices</td><td class="num fw-semibold">@L.Money(r.Balance)</td>
+                        <td>@if (r.Active) { <span class="badge-x b-green">@L.T("نشط", "Active")</span> } else { <span class="badge-x b-gray">@L.T("موقوف", "Inactive")</span> }</td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-light-x" href="/Customers/Details/@r.Id"><svg class="ico"><use href="#i-eye"/></svg></a>
+                                @if (canEdit)
+                                {
+                                    <a class="btn btn-sm btn-light-x" href="/Customers/Edit/@r.Id"><svg class="ico"><use href="#i-edit"/></svg></a>
+                                    <form method="post" asp-page-handler="Toggle" asp-route-id="@r.Id" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-p="@Model.P"><button class="btn btn-sm btn-light-x" type="submit" data-confirm="@L.T("تأكيد تغيير حالة العميل؟", "Change customer status?")">@(r.Active ? L.T("إيقاف", "Deactivate") : L.T("تفعيل", "Activate"))</button></form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

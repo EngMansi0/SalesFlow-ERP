@@ -1,0 +1,173 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = L.T("لوحة التحكم", "Dashboard");
+    var d = Model.D;
+    var max = Math.Max(1m, d.Months.Count == 0 ? 1m : d.Months.Max(m => Math.Max(m.Sales, m.Purchases)));
+    // Chart geometry
+    const int W = 720, H = 260, padL = 56, padR = 12, padT = 14, padB = 30;
+    var plotW = W - padL - padR; var plotH = H - padT - padB;
+    var n = Math.Max(1, d.Months.Count);
+    var slot = plotW / (double)n;
+    var barW = Math.Min(22, slot / 3);
+    double Y(decimal v) => padT + plotH - (double)(v / max) * plotH;
+    string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    var hasSeries = d.Months.Any(m => m.Sales > 0 || m.Purchases > 0);
+    var catTotal = d.Categories.Sum(c => Math.Max(0, c.Value));
+    string[] palette = { "#1e5bd8", "#0d9488", "#f59e0b", "#7c3aed", "#e11d48", "#0891b2", "#65a30d", "#64748b" };
+    var profit = d.TotalSales - d.TotalPurchases;
+}
+<div class="page-head">
+    <div>
+        <h1>@L.T("لوحة التحكم", "Dashboard")</h1>
+        <p>@L.T("مرحبًا", "Welcome") @User.FullName() — @L.T("ملخص حي من قاعدة بيانات SalesInventoryDB", "live summary from SalesInventoryDB") (@L.Date(d.From) – @L.Date(d.To))</p>
+    </div>
+    <form method="get" class="filters">
+        <select class="form-select" name="range" onchange="this.form.submit()">
+            <option value="">@L.T("فترة مخصصة", "Custom period")</option>
+            <option value="month" selected="@(Model.Range == "month")">@L.T("هذا الشهر", "This month")</option>
+            <option value="quarter" selected="@(Model.Range == "quarter")">@L.T("آخر 3 أشهر", "Last 3 months")</option>
+            <option value="year" selected="@(Model.Range == "year")">@L.T("هذا العام", "This year")</option>
+        </select>
+        <input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+        <input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+        <button class="btn btn-primary" type="submit">@L.T("تطبيق", "Apply")</button>
+    </form>
+</div>
+
+<div class="kpi-grid">
+    <a class="card-x kpi" href="/Sales"><div class="ic ic-blue"><svg class="ico"><use href="#i-cart"/></svg></div><div><div class="lbl">@L.T("إجمالي المبيعات", "Total sales")</div><div class="val">@L.Money(d.TotalSales)</div><div class="sub">@d.SalesCount @L.T("فاتورة مُرحّلة", "posted invoices")</div></div></a>
+    <a class="card-x kpi" href="/Purchases"><div class="ic ic-navy"><svg class="ico"><use href="#i-receipt"/></svg></div><div><div class="lbl">@L.T("إجمالي المشتريات", "Total purchases")</div><div class="val">@L.Money(d.TotalPurchases)</div><div class="sub">@d.PurchaseCount @L.T("فاتورة مُرحّلة", "posted invoices")</div></div></a>
+    <a class="card-x kpi" href="/Inventory"><div class="ic ic-teal"><svg class="ico"><use href="#i-layers"/></svg></div><div><div class="lbl">@L.T("قيمة المخزون", "Inventory value")</div><div class="val">@L.Money(d.InventoryValue)</div><div class="sub">@L.T("بسعر الشراء الحالي", "at current cost")</div></div></a>
+    <a class="card-x kpi" href="/Reports?type=lowstock"><div class="ic ic-amber"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="lbl">@L.T("أصناف تحت حد الطلب", "Low-stock products")</div><div class="val">@d.LowStock</div><div class="sub">@L.T("تحتاج إعادة طلب", "need reordering")</div></div></a>
+    <a class="card-x kpi" href="/Products"><div class="ic ic-blue"><svg class="ico"><use href="#i-box"/></svg></div><div><div class="lbl">@L.T("الأصناف النشطة", "Active products")</div><div class="val">@d.Products</div></div></a>
+    <a class="card-x kpi" href="/Customers"><div class="ic ic-teal"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="lbl">@L.T("العملاء", "Customers")</div><div class="val">@d.Customers</div><div class="sub">@L.T("مستحق", "Receivable") @L.Money(d.Receivables)</div></div></a>
+    <a class="card-x kpi" href="/Suppliers"><div class="ic ic-navy"><svg class="ico"><use href="#i-truck"/></svg></div><div><div class="lbl">@L.T("الموردون", "Suppliers")</div><div class="val">@d.Suppliers</div><div class="sub">@L.T("مستحق لهم", "Payable") @L.Money(d.Payables)</div></div></a>
+    <a class="card-x kpi" href="/Warehouses"><div class="ic ic-amber"><svg class="ico"><use href="#i-store"/></svg></div><div><div class="lbl">@L.T("المخازن", "Warehouses")</div><div class="val">@d.Warehouses</div></div></a>
+</div>
+
+<div class="grid-2e mb-3">
+    <div class="card-x">
+        <div class="card-head">
+            <h3>@L.T("المبيعات مقابل المشتريات شهريًا", "Monthly sales vs purchases")</h3>
+            <div class="chart-legend"><span><i style="background:#1e5bd8"></i>@L.T("مبيعات", "Sales")</span><span><i style="background:#0f2a5c"></i>@L.T("مشتريات", "Purchases")</span><span><i style="background:#0d9488"></i>@L.T("صافي الإيراد", "Net revenue")</span></div>
+        </div>
+        <div class="card-body-x">
+            @if (!hasSeries)
+            {
+                <partial name="_Empty" model="@L.T("لا توجد فواتير مُرحّلة في هذه الفترة.", "No posted invoices in this period.")" />
+            }
+            else
+            {
+                <svg class="chart-svg" viewBox="0 0 @W @H" role="img" aria-label="@L.T("رسم بياني للمبيعات والمشتريات", "Sales and purchases chart")" direction="ltr">
+                    @for (var g = 0; g <= 4; g++)
+                    {
+                        var v = max * g / 4; var y = Y(v);
+                        <line class="gl" x1="@padL" x2="@(W - padR)" y1="@F(y)" y2="@F(y)" />
+                        @:<text x="@(padL - 6)" y="@F(y + 4)" text-anchor="end">@(v >= 1000 ? (v / 1000).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "k" : v.ToString("0"))</text>
+                    }
+                    @{ var pts = new List<string>(); }
+                    @for (var k = 0; k < d.Months.Count; k++)
+                    {
+                        var m = d.Months[k];
+                        var cx = padL + slot * k + slot / 2;
+                        pts.Add(F(cx) + "," + F(Y(m.Revenue)));
+                        <rect x="@F(cx - barW - 1)" y="@F(Y(m.Sales))" width="@F(barW)" height="@F(padT + plotH - Y(m.Sales))" rx="3" fill="#1e5bd8"><title>@m.Label @L.T("مبيعات", "Sales"): @L.Money(m.Sales)</title></rect>
+                        <rect x="@F(cx + 1)" y="@F(Y(m.Purchases))" width="@F(barW)" height="@F(padT + plotH - Y(m.Purchases))" rx="3" fill="#0f2a5c"><title>@m.Label @L.T("مشتريات", "Purchases"): @L.Money(m.Purchases)</title></rect>
+                        @:<text x="@F(cx)" y="@(H - 10)" text-anchor="middle">@m.Label</text>
+                    }
+                    <polyline points="@string.Join(" ", pts)" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round" />
+                    @foreach (var p in pts) { var xy = p.Split(','); <circle cx="@xy[0]" cy="@xy[1]" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="2" /> }
+                </svg>
+            }
+        </div>
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("توزيع المخزون حسب التصنيف", "Inventory by category")</h3></div>
+        <div class="card-body-x">
+            @if (catTotal <= 0)
+            {
+                <partial name="_Empty" model="@L.T("لا يوجد رصيد مخزون.", "No stock on hand.")" />
+            }
+            else
+            {
+                <div class="donut-wrap">
+                    <svg viewBox="0 0 120 120" width="150" height="150">
+                        @{ double acc = 0; var idx = 0; const double R = 46, C = 2 * Math.PI * R; }
+                        <circle cx="60" cy="60" r="@R" fill="none" stroke="#eef1f5" stroke-width="18" />
+                        @foreach (var c in d.Categories.Where(c => c.Value > 0))
+                        {
+                            var frac = (double)(c.Value / catTotal);
+                            <circle cx="60" cy="60" r="@R" fill="none" stroke="@palette[idx % palette.Length]" stroke-width="18"
+                                    stroke-dasharray="@F(frac * C) @F(C)" stroke-dashoffset="@F(-acc * C)" transform="rotate(-90 60 60)"><title>@c.Category: @L.Money(c.Value)</title></circle>
+                            acc += frac; idx++;
+                        }
+                        <text x="60" y="57" text-anchor="middle" font-size="9" fill="#667085">@L.T("القيمة", "Value")</text>
+                        <text x="60" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2a5c">@((catTotal / 1000).ToString("0.#"))k</text>
+                    </svg>
+                    <div class="bar-list flex-grow-1">
+                        @{ idx = 0; }
+                        @foreach (var c in d.Categories.Where(c => c.Value > 0))
+                        {
+                            var pct = (double)(c.Value / catTotal) * 100;
+                            <div>
+                                <div class="d-flex justify-content-between small"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:@palette[idx % palette.Length]"></i> @c.Category</span><b>@pct.ToString("0")%</b></div>
+                                <div class="bar-track"><div class="bar-fill" style="width:@F(pct)%;background:@palette[idx % palette.Length]"></div></div>
+                                <div class="muted small">@L.Money(c.Value) · @L.Qty(c.Quantity) @L.T("وحدة", "units")</div>
+                            </div>
+                            idx++;
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card-x mb-3">
+    <div class="card-body-x info-grid">
+        <div><div class="k">@L.T("المبيعات − المشتريات (الفترة)", "Sales − purchases (period)")</div><div class="v @(profit >= 0 ? "text-success" : "text-danger")">@L.Money(profit)</div></div>
+        <div><div class="k">@L.T("مستحق على العملاء", "Receivables")</div><div class="v">@L.Money(d.Receivables)</div></div>
+        <div><div class="k">@L.T("مستحق للموردين", "Payables")</div><div class="v">@L.Money(d.Payables)</div></div>
+        <div><div class="k">@L.T("تقرير الربحية التقديري", "Estimated profitability")</div><div class="v"><a href="/Reports?type=profit">@L.T("عرض التقرير", "Open report")</a></div></div>
+    </div>
+</div>
+
+<div class="grid-2e">
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("أحدث فواتير البيع", "Recent sales invoices")</h3><a href="/Sales">@L.T("عرض الكل", "View all")</a></div>
+        @if (d.RecentSales.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد فواتير بيع بعد.", "No sales invoices yet.")" /> }
+        else
+        {
+            <div class="table-wrap"><table class="table-x">
+                @foreach (var r in d.RecentSales) { <tr><td class="code"><a href="/Sales/Details/@r.Id">@r.Number</a></td><td>@r.Party</td><td>@L.Date(r.Date)</td><td class="num fw-semibold">@L.Money(r.Amount)</td><td><partial name="_StatusBadge" model="r.Status" /></td></tr> }
+            </table></div>
+        }
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("أحدث فواتير الشراء", "Recent purchase invoices")</h3><a href="/Purchases">@L.T("عرض الكل", "View all")</a></div>
+        @if (d.RecentPurchases.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد فواتير شراء بعد.", "No purchase invoices yet.")" /> }
+        else
+        {
+            <div class="table-wrap"><table class="table-x">
+                @foreach (var r in d.RecentPurchases) { <tr><td class="code"><a href="/Purchases/Details/@r.Id">@r.Number</a></td><td>@r.Party</td><td>@L.Date(r.Date)</td><td class="num fw-semibold">@L.Money(r.Amount)</td><td><partial name="_StatusBadge" model="r.Status" /></td></tr> }
+            </table></div>
+        }
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("أحدث حركات المخزون", "Recent stock movements")</h3><a href="/Inventory/Movements">@L.T("عرض الكل", "View all")</a></div>
+        <div class="table-wrap"><table class="table-x">
+            @foreach (var m in d.RecentMoves) { <tr><td>@L.Date(m.Date)</td><td>@m.Product</td><td>@L.Movement(m.Type)</td><td class="num @(m.In > 0 ? "text-success" : "text-danger")">@(m.In > 0 ? "+" + L.Qty(m.In) : "−" + L.Qty(m.Out))</td></tr> }
+        </table></div>
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("أحدث المقبوضات", "Recent receipts")</h3><a href="/Receipts">@L.T("عرض الكل", "View all")</a></div>
+        @if (d.RecentReceipts.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد مقبوضات بعد.", "No receipts yet.")" /> }
+        else
+        {
+            <div class="table-wrap"><table class="table-x">
+                @foreach (var r in d.RecentReceipts) { <tr><td class="code">@r.Number</td><td>@r.Party</td><td>@L.Date(r.Date)</td><td>@L.Method(r.Status)</td><td class="num fw-semibold">@L.Money(r.Amount)</td></tr> }
+            </table></div>
+        }
+    </div>
+</div>

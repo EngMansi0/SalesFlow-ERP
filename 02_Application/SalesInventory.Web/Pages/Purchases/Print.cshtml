@@ -1,0 +1,50 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Purchases.PrintModel
+@{
+    Layout = "_PrintLayout";
+    var i = Model.Inv;
+    ViewData["Title"] = i.InvoiceNumber;
+    ViewData["DocTitle"] = L.T("فاتورة شراء", "Purchase Invoice");
+    ViewData["DocNumber"] = i.InvoiceNumber;
+    var n = 0;
+}
+@if (i.Status != "Posted") { <div class="doc-stamp">@L.Status(i.Status)</div> }
+<div class="doc-meta">
+    <div>
+        <div class="k">@L.T("المورد", "Supplier")</div>
+        <div class="v fw-bold">@i.Supplier.SupplierName</div>
+        <div class="muted small">@i.Supplier.SupplierCode @(i.Supplier.Phone != null ? " · " + i.Supplier.Phone : "")</div>
+        <div class="muted small">@i.Supplier.Address</div>
+    </div>
+    <div>
+        <div><span class="k">@L.T("التاريخ:", "Date:")</span> @L.Date(i.InvoiceDate)</div>
+        <div><span class="k">@L.T("المخزن:", "Warehouse:")</span> @i.Warehouse.WarehouseName</div>
+        <div><span class="k">@L.T("الحالة:", "Status:")</span> @L.Status(i.Status)</div>
+    </div>
+</div>
+<table class="doc-table">
+    <thead><tr><th>#</th><th>@L.T("الصنف", "Item")</th><th>@L.T("الوحدة", "Unit")</th><th class="num">@L.T("الكمية", "Qty")</th><th class="num">@L.T("السعر", "Price")</th><th class="num">@L.T("الخصم", "Disc.")</th><th class="num">@L.T("الإجمالي", "Amount")</th></tr></thead>
+    <tbody>
+    @foreach (var l in i.PurchaseInvoiceItems.OrderBy(x => x.PurchaseInvoiceItemID))
+    {
+        n++;
+        <tr><td>@n</td><td>@l.Product.ProductName <span class="muted small">@l.Product.ProductCode</span></td><td>@l.Product.Unit.UnitName</td><td class="num">@L.Qty(l.Quantity)</td><td class="num">@L.Money(l.UnitPrice)</td><td class="num">@L.Money(l.DiscountAmount)</td><td class="num">@L.Money(l.LineTotal ?? 0)</td></tr>
+    }
+    </tbody>
+</table>
+<div class="doc-bottom">
+    <div class="doc-notes">@if (!string.IsNullOrWhiteSpace(i.Notes)) { <b>@L.T("ملاحظات:", "Notes:")</b> @i.Notes }</div>
+    <table class="doc-totals">
+        <tr><td>@L.T("إجمالي البنود", "Subtotal")</td><td class="num">@L.Money(i.SubTotal)</td></tr>
+        <tr><td>@L.T("الخصم", "Discount")</td><td class="num">@L.Money(i.DiscountAmount)</td></tr>
+        <tr><td>@L.T("الضريبة", "Tax") (@Model.TaxRate%)</td><td class="num">@L.Money(i.TaxAmount)</td></tr>
+        <tr class="grand"><td>@L.T("الإجمالي", "Grand total")</td><td class="num">@L.Money(i.TotalAmount) @L.Currency</td></tr>
+        <tr><td>@L.T("المسدّد", "Paid")</td><td class="num">@L.Money(Model.Paid)</td></tr>
+        <tr><td>@L.T("المتبقي", "Balance due")</td><td class="num">@L.Money(Model.Outstanding)</td></tr>
+    </table>
+</div>
+<div class="sig-row">
+    <div class="sig">@L.T("توقيع أمين المخزن", "Storekeeper")</div>
+    <div class="sig">@L.T("توقيع المحاسب", "Accountant")</div>
+    <div class="sig">@L.T("الختم", "Stamp")</div>
+</div>

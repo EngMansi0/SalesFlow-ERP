@@ -1,0 +1,44 @@
+@page
+@model SalesInventory.Web.Pages.Inventory.IndexModel
+@{ ViewData["Title"] = L.T("أرصدة المخزون", "Stock balances"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("المخزون", "Inventory") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("الرصيد = إجمالي الوارد − إجمالي المنصرف من جدول حركات المخزون.", "Balance = total in − total out, from the StockMovements table.")</p></div>
+    <div class="head-actions"><a class="btn btn-light-x" href="/Reports?type=inventory"><svg class="ico"><use href="#i-print"/></svg>@L.T("تقرير المخزون", "Inventory report")</a></div>
+</div>
+<div class="kpi-grid">
+    <div class="card-x kpi"><div class="ic ic-navy"><svg class="ico"><use href="#i-layers"/></svg></div><div><div class="lbl">@L.T("إجمالي الكميات", "Total units")</div><div class="val">@L.Qty(Model.Rows.Sum(r => r.Qty))</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-teal"><svg class="ico"><use href="#i-wallet"/></svg></div><div><div class="lbl">@L.T("قيمة المخزون (بسعر الشراء)", "Value (at cost)")</div><div class="val">@L.Money(Model.Rows.Sum(r => r.Value))</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-amber"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="lbl">@L.T("تحت حد الطلب", "Low stock lines")</div><div class="val">@Model.Rows.Count(r => r.Qty <= r.Min)</div></div></div>
+</div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("الصنف أو الكود", "Product or code")" />
+            <select class="form-select" name="warehouseId"><option value="">@L.T("كل المخازن", "All warehouses")</option>@foreach (var w in Model.WarehouseList) { <option value="@w.Value" selected="@(w.Value == Model.WarehouseId?.ToString())">@w.Text</option> }</select>
+            <div class="form-check align-self-center"><input class="form-check-input" type="checkbox" name="low" value="true" id="low" checked="@Model.Low" /><label class="form-check-label" for="low">@L.T("تحت حد الطلب فقط", "Low stock only")</label></div>
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Rows.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد أرصدة مطابقة.", "No matching balances.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("الصنف", "Product")</th><th>@L.T("التصنيف", "Category")</th><th>@L.T("المخزن", "Warehouse")</th><th class="num">@L.T("وارد", "In")</th><th class="num">@L.T("منصرف", "Out")</th><th class="num">@L.T("الرصيد", "Balance")</th><th class="num">@L.T("التكلفة", "Cost")</th><th class="num">@L.T("القيمة", "Value")</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td class="code">@r.Code</td><td><a href="/Products/Details/@r.ProductID">@r.Name</a></td><td>@r.Category</td><td>@r.Warehouse</td>
+                        <td class="num text-success">@L.Qty(r.In)</td><td class="num text-danger">@L.Qty(r.Out)</td><td class="num fw-bold">@L.Qty(r.Qty)</td>
+                        <td class="num">@L.Money(r.Cost)</td><td class="num">@L.Money(r.Value)</td>
+                        <td>@if (r.Qty <= r.Min) { <span class="badge-x b-red">@L.T("تحت الحد", "Low")</span> }</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr><td colspan="4">@L.T("الإجمالي", "Total")</td><td class="num">@L.Qty(Model.Rows.Sum(r => r.In))</td><td class="num">@L.Qty(Model.Rows.Sum(r => r.Out))</td><td class="num">@L.Qty(Model.Rows.Sum(r => r.Qty))</td><td></td><td class="num">@L.Money(Model.Rows.Sum(r => r.Value))</td><td></td></tr></tfoot>
+            </table>
+        </div>
+    }
+</div>

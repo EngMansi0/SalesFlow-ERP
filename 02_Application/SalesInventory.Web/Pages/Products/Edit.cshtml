@@ -1,0 +1,28 @@
+@page "{id:int?}"
+@model SalesInventory.Web.Pages.Products.EditModel
+@{ ViewData["Title"] = Model.Input.Id == 0 ? L.T("صنف جديد", "New product") : L.T("تعديل صنف", "Edit product"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Products">@L.T("الأصناف", "Products")</a> / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("الرصيد لا يُكتب هنا؛ يُضاف من شاشة الأرصدة الافتتاحية أو فواتير الشراء.", "Stock is not typed here; add it via opening balance or purchase invoices.")</p></div></div>
+<form method="post" class="card-x" style="max-width:900px">
+    <div class="card-body-x">
+        <input type="hidden" asp-for="Input.Id" />
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">@L.T("الكود", "Code")</label><input class="form-control" asp-for="Input.Code" /><span asp-validation-for="Input.Code" class="text-danger"></span></div>
+            <div class="col-md-6"><label class="form-label">@L.T("اسم الصنف", "Product name")</label><input class="form-control" asp-for="Input.Name" /><span asp-validation-for="Input.Name" class="text-danger"></span></div>
+            <div class="col-md-3"><label class="form-label">@L.T("الباركود", "Barcode")</label><input class="form-control" asp-for="Input.Barcode" /></div>
+            <div class="col-md-6"><label class="form-label">@L.T("التصنيف", "Category")</label>
+                <select class="form-select" asp-for="Input.CategoryID" asp-items="Model.CategoryList"><option value="0">—</option></select><span asp-validation-for="Input.CategoryID" class="text-danger"></span></div>
+            <div class="col-md-6"><label class="form-label">@L.T("الوحدة", "Unit")</label>
+                <select class="form-select" asp-for="Input.UnitID" asp-items="Model.UnitList"><option value="0">—</option></select><span asp-validation-for="Input.UnitID" class="text-danger"></span></div>
+            <div class="col-md-4"><label class="form-label">@L.T("سعر الشراء", "Purchase price")</label><input class="form-control" asp-for="Input.PurchasePrice" type="number" step="0.01" min="0" /><span asp-validation-for="Input.PurchasePrice" class="text-danger"></span></div>
+            <div class="col-md-4"><label class="form-label">@L.T("سعر البيع", "Sale price")</label><input class="form-control" asp-for="Input.SalePrice" type="number" step="0.01" min="0" /><span asp-validation-for="Input.SalePrice" class="text-danger"></span></div>
+            <div class="col-md-4"><label class="form-label">@L.T("حد الطلب (أقل رصيد)", "Minimum stock")</label><input class="form-control" asp-for="Input.MinimumStock" type="number" step="0.001" min="0" /><span asp-validation-for="Input.MinimumStock" class="text-danger"></span></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" asp-for="Input.IsActive" /><label class="form-check-label" asp-for="Input.IsActive">@L.T("صنف نشط (يظهر في الفواتير)", "Active (available on invoices)")</label></div></div>
+        </div>
+    </div>
+    <div class="card-head" style="border-top:1px solid var(--border);border-bottom:0">
+        <a class="btn btn-light-x" href="/Products">@L.T("رجوع", "Back")</a>
+        <button class="btn btn-primary" type="submit"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ", "Save")</button>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

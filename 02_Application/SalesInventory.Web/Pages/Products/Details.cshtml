@@ -1,0 +1,57 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Products.DetailsModel
+@{ ViewData["Title"] = Model.Pr.ProductName; decimal running = 0; }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Products">@L.T("الأصناف", "Products")</a> / @Model.Pr.ProductName</div>
+<div class="page-head">
+    <div><h1>@Model.Pr.ProductName <span class="code fs-6">@Model.Pr.ProductCode</span></h1><p>@Model.Pr.Category.CategoryName · @Model.Pr.Unit.UnitName @(Model.Pr.Barcode != null ? "· " + Model.Pr.Barcode : "")</p></div>
+    <div class="head-actions">
+        @if (Model.Can(Perms.AdjustStock)) { <a class="btn btn-light-x" href="/Inventory/Adjust?productId=@Model.Pr.ProductID"><svg class="ico"><use href="#i-adjust"/></svg>@L.T("تسوية رصيد", "Adjust stock")</a> }
+        @if (Model.Can(Perms.ManageProducts)) { <a class="btn btn-primary" href="/Products/Edit/@Model.Pr.ProductID"><svg class="ico"><use href="#i-edit"/></svg>@L.T("تعديل", "Edit")</a> }
+    </div>
+</div>
+<div class="kpi-grid">
+    <div class="card-x kpi"><div class="ic ic-navy"><svg class="ico"><use href="#i-layers"/></svg></div><div><div class="lbl">@L.T("الرصيد الحالي", "Current stock")</div><div class="val">@L.Qty(Model.Stock)</div><div class="sub">@L.T("حد الطلب", "Min") @L.Qty(Model.Pr.MinimumStock)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-blue"><svg class="ico"><use href="#i-tag"/></svg></div><div><div class="lbl">@L.T("سعر الشراء / البيع", "Cost / Price")</div><div class="val">@L.Money(Model.Pr.SalePrice)</div><div class="sub">@L.T("تكلفة", "Cost") @L.Money(Model.Pr.PurchasePrice)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-teal"><svg class="ico"><use href="#i-cart"/></svg></div><div><div class="lbl">@L.T("الكمية المباعة", "Qty sold")</div><div class="val">@L.Qty(Model.SoldQty)</div><div class="sub">@L.Money(Model.SoldValue) @L.Currency</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-amber"><svg class="ico"><use href="#i-wallet"/></svg></div><div><div class="lbl">@L.T("قيمة المخزون", "Stock value")</div><div class="val">@L.Money(Model.Stock * Model.Pr.PurchasePrice)</div></div></div>
+</div>
+@if (Model.Stock <= Model.Pr.MinimumStock)
+{
+    <div class="toast-x toast-err"><svg class="ico"><use href="#i-alert"/></svg><span>@L.T("الرصيد وصل إلى حد الطلب أو أقل. يُنصح بالشراء.", "Stock is at or below the minimum. Reorder recommended.")</span></div>
+}
+<div>
+    <div class="card-x mb-3">
+        <div class="card-head"><h3>@L.T("كارت الصنف (حركة المخزون)", "Stock card")</h3></div>
+        @if (Model.Card.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد حركات لهذا الصنف.", "No movements for this product.")" /> }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table-x">
+                    <thead><tr><th>@L.T("التاريخ", "Date")</th><th>@L.T("النوع", "Type")</th><th>@L.T("المخزن", "Warehouse")</th><th>@L.T("المرجع", "Ref")</th><th class="num">@L.T("وارد", "In")</th><th class="num">@L.T("منصرف", "Out")</th><th class="num">@L.T("الرصيد", "Balance")</th></tr></thead>
+                    <tbody>
+                    @foreach (var m in Model.Card)
+                    {
+                        running += m.In - m.Out;
+                        var link = SalesInventory.Web.Pages.Products.DetailsModel.RefLink(m.Ref, m.RefId);
+                        <tr>
+                            <td>@L.Date(m.Date)</td><td>@L.Movement(m.Type)</td><td>@m.Warehouse</td>
+                            <td>@if (link != "") { <a href="@link">#@m.RefId</a> } else { <span class="muted">@(m.Notes ?? "—")</span> }</td>
+                            <td class="num text-success">@(m.In > 0 ? L.Qty(m.In) : "")</td><td class="num text-danger">@(m.Out > 0 ? L.Qty(m.Out) : "")</td><td class="num fw-semibold">@L.Qty(running)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("الرصيد حسب المخزن", "Stock by warehouse")</h3></div>
+        <div class="card-body-x">
+            @if (Model.ByWarehouse.Count == 0) { <span class="muted">—</span> }
+            @foreach (var w in Model.ByWarehouse)
+            {
+                <div class="d-flex justify-content-between py-2 border-bottom"><span>@w.Warehouse</span><b>@L.Qty(w.Qty)</b></div>
+            }
+        </div>
+    </div>
+</div>

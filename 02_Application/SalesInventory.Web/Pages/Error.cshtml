@@ -1,0 +1,32 @@
+@page
+@model ErrorModel
+@{
+    Layout = null;
+    var notFound = Model.Code == 404;
+    var denied = Model.Code == 403;
+}
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L.T("خطأ", "Error") · SALESFLOW ERP</title>
+    <link rel="stylesheet" href="@(L.IsAr ? "/lib/bootstrap/dist/css/bootstrap.rtl.min.css" : "/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="display:grid;place-items:center;min-height:100vh">
+<div class="card-x card-body-x text-center" style="max-width:520px">
+    <img src="~/images/logo.svg" width="56" height="56" alt="" />
+    <h1 class="h4 fw-bold mt-3">
+        @(notFound ? L.T("الصفحة غير موجودة", "Page not found") : denied ? L.T("غير مصرح", "Access denied") : L.T("حدث خطأ غير متوقع", "Something went wrong"))
+    </h1>
+    <p class="muted">
+        @(notFound ? L.T("الرابط غير صحيح أو أن السجل لم يعد موجودًا.", "The link is wrong or the record no longer exists.")
+          : denied ? L.T("ليست لديك صلاحية لهذا الإجراء.", "You don't have permission for this.")
+          : L.T("لم تُحفظ العملية. أعد المحاولة، وإن تكرر الخطأ أبلغ مدير النظام برقم الطلب.", "Nothing was saved. Try again; if it repeats, give the administrator the request ID."))
+    </p>
+    @if (Model.ShowRequestId) { <p class="small muted">Request ID: <code>@Model.RequestId</code></p> }
+    <a class="btn btn-primary" href="/">@L.T("العودة للوحة التحكم", "Back to dashboard")</a>
+</div>
+</body>
+</html>

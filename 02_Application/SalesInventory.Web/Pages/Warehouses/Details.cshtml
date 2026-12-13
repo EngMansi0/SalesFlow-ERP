@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Warehouses.DetailsModel
+@{ ViewData["Title"] = Model.W.WarehouseName; }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Warehouses">@L.T("المخازن", "Warehouses")</a> / @Model.W.WarehouseName</div>
+<div class="page-head">
+    <div><h1>@Model.W.WarehouseName <span class="code fs-6">@Model.W.WarehouseCode</span></h1><p>@Model.W.Location</p></div>
+    <div class="head-actions"><a class="btn btn-light-x" href="/Inventory/Movements?warehouseId=@Model.W.WarehouseID"><svg class="ico"><use href="#i-swap"/></svg>@L.T("حركات المخزن", "Movements")</a></div>
+</div>
+<div class="card-x">
+    <div class="card-head"><h3>@L.T("رصيد الأصناف في المخزن", "Product stock in this warehouse")</h3><span class="muted">@L.T("القيمة بسعر الشراء الحالي", "Value at current purchase price")</span></div>
+    @if (Model.Rows.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد حركات في هذا المخزن.", "No movements in this warehouse.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("الصنف", "Product")</th><th class="num">@L.T("الرصيد", "Stock")</th><th class="num">@L.T("حد الطلب", "Min.")</th><th class="num">@L.T("القيمة", "Value")</th><th>@L.T("الحالة", "Status")</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td class="code">@r.Code</td><td><a href="/Products/Details/@r.ProductID">@r.Name</a></td>
+                        <td class="num fw-semibold">@L.Qty(r.Qty)</td><td class="num">@L.Qty(r.Min)</td><td class="num">@L.Money(r.Value)</td>
+                        <td>@if (r.Qty <= r.Min) { <span class="badge-x b-red">@L.T("تحت حد الطلب", "Low")</span> } else { <span class="badge-x b-green">@L.T("متوفر", "OK")</span> }</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr><td colspan="2">@L.T("الإجمالي", "Total")</td><td class="num">@L.Qty(Model.Rows.Sum(r => r.Qty))</td><td></td><td class="num">@L.Money(Model.Rows.Sum(r => r.Value))</td><td></td></tr></tfoot>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,41 @@
+﻿PROJECT NAME:
+ERP - Sales & Inventory Management System
+
+APPLICATION:
+SalesInventory.Web
+
+DATABASE:
+SalesInventoryDB
+
+TECHNOLOGY:
+ASP.NET Core Razor Pages
+C#
+Microsoft SQL Server
+Entity Framework Core
+HTML
+CSS
+JavaScript
+Bootstrap
+
+MAIN MODULES:
+
+1. Dashboard
+2. Sales
+   - Products
+   - Customers
+   - Sales Invoices
+   - Sales Receipts
+
+3. Purchases
+   - Suppliers
+   - Purchase Invoices
+   - Purchase Payments
+
+4. Inventory
+   - Stock Balances
+   - Opening Stock
+   - Stock Movements
+
+PROJECT LOCATION:
+C:\ERPProjects\SalesInventorySystem
+

@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Purchases.DetailsModel
+@{ var i = Model.Inv; ViewData["Title"] = L.T("فاتورة شراء ", "Purchase invoice ") + i.InvoiceNumber; }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Purchases">@L.T("فواتير الشراء", "Purchase invoices")</a> / @i.InvoiceNumber</div>
+<div class="page-head">
+    <div><h1>@i.InvoiceNumber <partial name="_StatusBadge" model="i.Status" /></h1><p>@L.Date(i.InvoiceDate) · @i.Supplier.SupplierName · @i.Warehouse.WarehouseName</p></div>
+    <div class="head-actions">
+        <a class="btn btn-light-x" href="/Purchases/Print/@i.PurchaseInvoiceID" target="_blank"><svg class="ico"><use href="#i-print"/></svg>@L.T("طباعة", "Print")</a>
+        @if (i.Status == "Posted" && Model.Outstanding > 0 && Model.Can(Perms.Payments))
+        {
+            <a class="btn btn-teal" href="/Payments/Create?invoiceId=@i.PurchaseInvoiceID"><svg class="ico"><use href="#i-cash"/></svg>@L.T("تسجيل سداد", "Record payment")</a>
+        }
+        @if (Model.Can(Perms.Purchase))
+        {
+            if (i.Status == "Draft")
+            {
+                <form method="post" asp-page-handler="Post" asp-route-id="@i.PurchaseInvoiceID"><button class="btn btn-primary" type="submit" data-confirm="@L.T("ترحيل الفاتورة وإضافة الكميات إلى المخزون؟", "Post invoice and increase stock?")"><svg class="ico"><use href="#i-check"/></svg>@L.T("ترحيل", "Post")</button></form>
+            }
+            if (i.Status != "Cancelled" && i.PurchasePayments.Count == 0)
+            {
+                <form method="post" asp-page-handler="Cancel" asp-route-id="@i.PurchaseInvoiceID"><button class="btn btn-light-x text-danger" type="submit" data-confirm="@L.T("إلغاء الفاتورة؟ إن كانت مُرحّلة ستُخصم الكميات من المخزون. لا يمكن التراجع.", "Cancel invoice? Stock is reversed if posted. This cannot be undone.")"><svg class="ico"><use href="#i-x"/></svg>@L.T("إلغاء الفاتورة", "Cancel invoice")</button></form>
+            }
+        }
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("البنود", "Lines")</h3></div>
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>#</th><th>@L.T("الصنف", "Product")</th><th>@L.T("الوحدة", "Unit")</th><th class="num">@L.T("الكمية", "Qty")</th><th class="num">@L.T("السعر", "Price")</th><th class="num">@L.T("الخصم", "Discount")</th><th class="num">@L.T("الإجمالي", "Total")</th></tr></thead>
+                <tbody>
+                @{ var n = 0; }
+                @foreach (var l in i.PurchaseInvoiceItems.OrderBy(x => x.PurchaseInvoiceItemID))
+                {
+                    n++;
+                    <tr><td>@n</td><td><a href="/Products/Details/@l.ProductID">@l.Product.ProductName</a> <span class="code small">@l.Product.ProductCode</span></td><td>@l.Product.Unit.UnitName</td>
+                        <td class="num">@L.Qty(l.Quantity)</td><td class="num">@L.Money(l.UnitPrice)</td><td class="num">@L.Money(l.DiscountAmount)</td><td class="num fw-semibold">@L.Money(l.LineTotal ?? 0)</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(i.Notes)) { <div class="card-body-x muted"><b>@L.T("ملاحظات:", "Notes:")</b> @i.Notes</div> }
+    </div>
+    <div>
+        <div class="card-x card-body-x mb-3">
+            <div class="totals-box">
+                <div><span>@L.T("إجمالي البنود", "Subtotal")</span><b>@L.Money(i.SubTotal)</b></div>
+                <div><span>@L.T("خصم الفاتورة", "Discount")</span><b>@L.Money(i.DiscountAmount)</b></div>
+                <div><span>@L.T("الضريبة", "Tax") (@Model.TaxRate%)</span><b>@L.Money(i.TaxAmount)</b></div>
+                <div class="grand"><span>@L.T("الإجمالي", "Total")</span><b>@L.Money(i.TotalAmount) @L.Currency</b></div>
+                <div><span>@L.T("المسدّد", "Paid")</span><b>@L.Money(Model.Paid)</b></div>
+                <div><span>@L.T("المتبقي", "Outstanding")</span><b class="@(Model.Outstanding > 0 ? "text-danger" : "text-success")">@L.Money(Model.Outstanding)</b></div>
+            </div>
+        </div>
+        <div class="card-x">
+            <div class="card-head"><h3>@L.T("المدفوعات", "Payments")</h3></div>
+            @if (i.PurchasePayments.Count == 0) { <div class="card-body-x muted">@L.T("لا توجد مدفوعات.", "No payments.")</div> }
+            else
+            {
+                <table class="table-x">
+                    @foreach (var r in i.PurchasePayments.OrderBy(r => r.PaymentDate))
+                    {
+                        <tr><td class="code"><a href="/Payments/Print/@r.PurchasePaymentID" target="_blank">@r.PaymentNumber</a></td><td>@L.Date(r.PaymentDate)</td><td>@L.Method(r.PaymentMethod)</td><td class="num">@L.Money(r.Amount)</td></tr>
+                    }
+                </table>
+            }
+        </div>
+    </div>
+</div>

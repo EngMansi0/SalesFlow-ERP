@@ -1,0 +1,16 @@
+@page
+@model SalesInventory.Web.Pages.Reports.PrintModel
+@{
+    Layout = "_PrintLayout";
+    var r = Model.Result!;
+    ViewData["Title"] = r.Title;
+    ViewData["DocTitle"] = r.Title;
+    ViewData["DocNumber"] = L.Date(Model.From!.Value) + " – " + L.Date(Model.To!.Value);
+}
+@if (r.Note != null) { <p class="muted small">@r.Note</p> }
+<partial name="_ReportTable" model="r" />
+<div class="sig-row">
+    <div class="sig">@L.T("أعدّه", "Prepared by")</div>
+    <div class="sig">@L.T("راجعه", "Reviewed by")</div>
+    <div class="sig">@L.T("اعتمده", "Approved by")</div>
+</div>

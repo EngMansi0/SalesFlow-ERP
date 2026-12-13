@@ -1,0 +1,9 @@
+@page
+@model SalesInventory.Web.Pages.Account.AccessDeniedModel
+@{ ViewData["Title"] = L.T("غير مصرح", "Access denied"); }
+<div class="card-x card-body-x text-center" style="max-width:520px;margin:40px auto">
+    <svg class="ico" style="width:44px;height:44px;color:var(--danger)"><use href="#i-shield"/></svg>
+    <h1 class="h4 fw-bold mt-2">@L.T("ليس لديك صلاحية لهذه العملية", "You don't have permission for this")</h1>
+    <p class="muted">@L.T("صلاحيات حسابك لا تسمح بفتح هذه الصفحة أو تنفيذ هذا الإجراء. تواصل مع مدير النظام.", "Your role does not allow this page or action. Contact the administrator.")</p>
+    <a class="btn btn-primary" href="/">@L.T("العودة للوحة التحكم", "Back to dashboard")</a>
+</div>

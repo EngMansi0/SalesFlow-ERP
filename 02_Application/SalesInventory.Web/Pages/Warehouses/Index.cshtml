@@ -1,0 +1,62 @@
+@page
+@model SalesInventory.Web.Pages.Warehouses.IndexModel
+@{
+    ViewData["Title"] = L.T("المخازن", "Warehouses");
+    var canEdit = Model.Can(Perms.ManageProducts);
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("البيانات الأساسية", "Master data") / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("أماكن تخزين البضاعة وأرصدتها الحالية.", "Storage locations and their current stock.")</p></div></div>
+
+<div class="grid-2">
+    <div class="card-x">
+        <div class="card-head"><h3>@L.T("قائمة المخازن", "Warehouse list")</h3></div>
+        @if (Model.Rows.Count == 0) { <partial name="_Empty" model="@L.T("لم يُضف أي مخزن.", "No warehouses yet.")" /> }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table-x">
+                    <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("الاسم", "Name")</th><th>@L.T("الموقع", "Location")</th><th class="num">@L.T("الكمية", "Units")</th><th class="num">@L.T("القيمة", "Value")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td class="code">@r.Code</td><td class="fw-semibold"><a href="/Warehouses/Details/@r.Id">@r.Name</a></td><td class="muted">@r.Location</td>
+                            <td class="num">@L.Qty(r.Units)</td><td class="num">@L.Money(r.Value)</td>
+                            <td>@if (r.Active) { <span class="badge-x b-green">@L.T("نشط", "Active")</span> } else { <span class="badge-x b-gray">@L.T("موقوف", "Inactive")</span> }</td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn btn-sm btn-light-x" href="/Warehouses/Details/@r.Id"><svg class="ico"><use href="#i-eye"/></svg>@L.T("الرصيد", "Stock")</a>
+                                    @if (canEdit)
+                                    {
+                                        <a class="btn btn-sm btn-light-x" href="?edit=@r.Id"><svg class="ico"><use href="#i-edit"/></svg></a>
+                                        <form method="post" asp-page-handler="Toggle" asp-route-id="@r.Id"><button class="btn btn-sm btn-light-x" type="submit" data-confirm="@L.T("تأكيد تغيير حالة المخزن؟", "Change warehouse status?")">@(r.Active ? L.T("إيقاف", "Deactivate") : L.T("تفعيل", "Activate"))</button></form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card-x">
+        <div class="card-head"><h3>@(Model.Editing ? L.T("تعديل مخزن", "Edit warehouse") : L.T("مخزن جديد", "New warehouse"))</h3>@if (Model.Editing) { <a href="/Warehouses">@L.T("إلغاء", "Cancel")</a> }</div>
+        <div class="card-body-x">
+            @if (!canEdit) { <p class="muted m-0">@L.T("صلاحيتك للعرض فقط.", "You have view-only access.")</p> }
+            else
+            {
+                <form method="post" asp-page-handler="Save">
+                    <input type="hidden" asp-for="Input.Id" />
+                    <div class="mb-3"><label class="form-label">@L.T("الكود", "Code")</label><input class="form-control" asp-for="Input.Code" /><span asp-validation-for="Input.Code" class="text-danger"></span></div>
+                    <div class="mb-3"><label class="form-label">@L.T("اسم المخزن", "Name")</label><input class="form-control" asp-for="Input.Name" /><span asp-validation-for="Input.Name" class="text-danger"></span></div>
+                    <div class="mb-3"><label class="form-label">@L.T("الموقع", "Location")</label><input class="form-control" asp-for="Input.Location" /></div>
+                    <div class="form-check mb-3"><input class="form-check-input" asp-for="Input.IsActive" /><label class="form-check-label" asp-for="Input.IsActive">@L.T("نشط", "Active")</label></div>
+                    <button class="btn btn-primary" type="submit"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ", "Save")</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

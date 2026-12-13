@@ -1,0 +1,50 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Customers.DetailsModel
+@{ ViewData["Title"] = Model.C.CustomerName; decimal running = Model.C.OpeningBalance; }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Customers">@L.T("العملاء", "Customers")</a> / @Model.C.CustomerName</div>
+<div class="page-head">
+    <div><h1>@Model.C.CustomerName <span class="code fs-6">@Model.C.CustomerCode</span></h1><p>@L.T("كشف حساب العميل وسجل تعاملاته.", "Customer statement and transaction history.")</p></div>
+    <div class="head-actions">
+        @if (Model.Can(Perms.CreateSales)) { <a class="btn btn-primary" href="/Sales/Create?customerId=@Model.C.CustomerID"><svg class="ico"><use href="#i-plus"/></svg>@L.T("فاتورة بيع", "New invoice")</a> }
+        @if (Model.Can(Perms.ManageCustomers)) { <a class="btn btn-light-x" href="/Customers/Edit/@Model.C.CustomerID"><svg class="ico"><use href="#i-edit"/></svg>@L.T("تعديل", "Edit")</a> }
+    </div>
+</div>
+<div class="kpi-grid">
+    <div class="card-x kpi"><div class="ic ic-navy"><svg class="ico"><use href="#i-wallet"/></svg></div><div><div class="lbl">@L.T("رصيد افتتاحي", "Opening balance")</div><div class="val">@L.Money(Model.C.OpeningBalance)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-blue"><svg class="ico"><use href="#i-cart"/></svg></div><div><div class="lbl">@L.T("المبيعات المُرحّلة", "Posted sales")</div><div class="val">@L.Money(Model.Sales)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-teal"><svg class="ico"><use href="#i-cash"/></svg></div><div><div class="lbl">@L.T("المحصّل", "Received")</div><div class="val">@L.Money(Model.Paid)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-amber"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="lbl">@L.T("الرصيد المستحق", "Balance due")</div><div class="val">@L.Money(Model.Balance)</div></div></div>
+</div>
+<div class="card-x mb-3">
+    <div class="card-body-x info-grid">
+        <div><div class="k">@L.T("الهاتف", "Phone")</div><div class="v">@(Model.C.Phone ?? "—")</div></div>
+        <div><div class="k">@L.T("البريد", "Email")</div><div class="v">@(Model.C.Email ?? "—")</div></div>
+        <div><div class="k">@L.T("العنوان", "Address")</div><div class="v">@(Model.C.Address ?? "—")</div></div>
+        <div><div class="k">@L.T("الحالة", "Status")</div><div class="v">@(Model.C.IsActive ? L.T("نشط", "Active") : L.T("موقوف", "Inactive"))</div></div>
+    </div>
+</div>
+<div class="card-x">
+    <div class="card-head"><h3>@L.T("كشف الحساب", "Statement")</h3></div>
+    @if (Model.Statement.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد فواتير مُرحّلة أو مقبوضات.", "No posted invoices or receipts.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("التاريخ", "Date")</th><th>@L.T("المستند", "Document")</th><th>@L.T("البيان", "Type")</th><th class="num">@L.T("مدين", "Debit")</th><th class="num">@L.T("دائن", "Credit")</th><th class="num">@L.T("الرصيد", "Balance")</th></tr></thead>
+                <tbody>
+                <tr class="muted"><td colspan="5">@L.T("رصيد افتتاحي", "Opening balance")</td><td class="num">@L.Money(running)</td></tr>
+                @foreach (var l in Model.Statement)
+                {
+                    running += l.Debit - l.Credit;
+                    <tr>
+                        <td>@L.Date(l.Date)</td>
+                        <td class="code"><a href="/Sales/Details/@l.InvoiceId">@l.Doc</a></td>
+                        <td>@(l.Kind == "inv" ? L.T("فاتورة بيع", "Sales invoice") : L.T("سند قبض", "Receipt"))</td>
+                        <td class="num">@(l.Debit > 0 ? L.Money(l.Debit) : "")</td><td class="num">@(l.Credit > 0 ? L.Money(l.Credit) : "")</td><td class="num fw-semibold">@L.Money(running)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

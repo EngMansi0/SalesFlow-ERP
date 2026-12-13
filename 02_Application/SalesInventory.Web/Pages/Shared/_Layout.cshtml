@@ -1,0 +1,133 @@
+﻿@inject SalesInventory.Web.Data.SalesInventoryDbContext Db
+@inject StockService Stock
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    string Active(string prefix) => (prefix == "/" ? path == "/" : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "side-link active" : "side-link";
+    var lowStock = await Stock.LowStockCountAsync();
+    var draftSales = Db.SalesInvoices.Count(i => i.Status == "Draft");
+    var draftPurch = Db.PurchaseInvoices.Count(i => i.Status == "Draft");
+    var alerts = lowStock + draftSales + draftPurch;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var fullName = User.FullName();
+    var initial = string.IsNullOrEmpty(fullName) ? "?" : fullName.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · SALESFLOW ERP</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="@(L.IsAr ? "/lib/bootstrap/dist/css/bootstrap.rtl.min.css" : "/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="loading-bar"></div>
+<partial name="_Icons" />
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <img src="~/images/logo.svg" alt="SALESFLOW ERP" />
+        <div>
+            <div class="brand-name">SALES<span>FLOW</span> ERP</div>
+            <div class="brand-sub">@L.T("منظومة المبيعات والمخازن", "Sales & Inventory System")</div>
+        </div>
+    </div>
+
+    <nav class="nav-scroll">
+        <a class="@Active("/")" href="/"><svg class="ico"><use href="#i-home"/></svg>@L.T("لوحة التحكم", "Dashboard")</a>
+
+        <div class="nav-group">@L.T("البيانات الأساسية", "Master Data")</div>
+        <a class="@Active("/Products")" href="/Products"><svg class="ico"><use href="#i-box"/></svg>@L.T("الأصناف", "Products")</a>
+        <a class="@Active("/Categories")" href="/Categories"><svg class="ico"><use href="#i-tag"/></svg>@L.T("التصنيفات", "Categories")</a>
+        <a class="@Active("/Units")" href="/Units"><svg class="ico"><use href="#i-ruler"/></svg>@L.T("وحدات القياس", "Units")</a>
+        <a class="@Active("/Warehouses")" href="/Warehouses"><svg class="ico"><use href="#i-store"/></svg>@L.T("المخازن", "Warehouses")</a>
+        <a class="@Active("/Customers")" href="/Customers"><svg class="ico"><use href="#i-users"/></svg>@L.T("العملاء", "Customers")</a>
+        <a class="@Active("/Suppliers")" href="/Suppliers"><svg class="ico"><use href="#i-truck"/></svg>@L.T("الموردون", "Suppliers")</a>
+
+        <div class="nav-group">@L.T("المبيعات", "Sales")</div>
+        <a class="@Active("/Sales")" href="/Sales"><svg class="ico"><use href="#i-cart"/></svg>@L.T("فواتير البيع", "Sales Invoices")</a>
+        <a class="@Active("/Receipts")" href="/Receipts"><svg class="ico"><use href="#i-cash"/></svg>@L.T("مقبوضات العملاء", "Customer Receipts")</a>
+
+        <div class="nav-group">@L.T("المشتريات", "Purchasing")</div>
+        <a class="@Active("/Purchases")" href="/Purchases"><svg class="ico"><use href="#i-receipt"/></svg>@L.T("فواتير الشراء", "Purchase Invoices")</a>
+        <a class="@Active("/Payments")" href="/Payments"><svg class="ico"><use href="#i-wallet"/></svg>@L.T("مدفوعات الموردين", "Supplier Payments")</a>
+
+        <div class="nav-group">@L.T("المخزون", "Inventory")</div>
+        <a class="@Active("/Inventory/Index")@(path.Equals("/Inventory", StringComparison.OrdinalIgnoreCase) ? " active" : "")" href="/Inventory"><svg class="ico"><use href="#i-layers"/></svg>@L.T("أرصدة المخزون", "Stock Balances")</a>
+        <a class="@Active("/Inventory/Movements")" href="/Inventory/Movements"><svg class="ico"><use href="#i-swap"/></svg>@L.T("حركات المخزون", "Stock Movements")</a>
+        <a class="@Active("/Inventory/Adjust")" href="/Inventory/Adjust"><svg class="ico"><use href="#i-adjust"/></svg>@L.T("أرصدة افتتاحية وتسويات", "Opening & Adjustments")</a>
+
+        <div class="nav-group">@L.T("التقارير والإدارة", "Reports & Admin")</div>
+        <a class="@Active("/Reports")" href="/Reports"><svg class="ico"><use href="#i-chart"/></svg>@L.T("التقارير", "Reports")</a>
+        @if (User.IsInRole(Roles.Administrator))
+        {
+            <a class="@Active("/Users/Index")@(path.Equals("/Users", StringComparison.OrdinalIgnoreCase) ? " active" : "")" href="/Users"><svg class="ico"><use href="#i-shield"/></svg>@L.T("المستخدمون والصلاحيات", "Users & Roles")</a>
+            <a class="@Active("/Users/Audit")" href="/Users/Audit"><svg class="ico"><use href="#i-list"/></svg>@L.T("سجل العمليات", "Audit Log")</a>
+        }
+    </nav>
+
+    <div class="dev-card">
+        <img src="~/images/engineer-avatar.jpg" alt="@L.T("م. محمد أحمد منسي", "Eng. Mohamed Ahmed Mansy")" />
+        <div>
+            <div class="t1">@L.T("م. محمد أحمد منسي", "Eng. Mohamed Ahmed Mansy")</div>
+            <div class="t2">@L.T("تصميم وتطوير النظام", "System design & development")</div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <button class="menu-btn" type="button" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')"><svg class="ico"><use href="#i-menu"/></svg></button>
+        <form class="top-search" method="get" action="/Search" role="search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input name="q" type="search" placeholder="@L.T("بحث عن صنف، عميل، مورد أو رقم فاتورة…", "Search products, customers, suppliers, invoices…")" value="@(path.StartsWith("/Search") ? Context.Request.Query["q"].ToString() : "")" />
+        </form>
+        <div class="top-actions">
+            <div class="dropdown">
+                <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-label="@L.T("التنبيهات", "Notifications")">
+                    <svg class="ico"><use href="#i-bell"/></svg>
+                    @if (alerts > 0) { <span class="dot">@alerts</span> }
+                </button>
+                <div class="dropdown-menu dropdown-menu-end p-2" style="min-width:290px">
+                    <div class="px-2 py-1 fw-bold">@L.T("التنبيهات", "Notifications")</div>
+                    @if (alerts == 0) { <div class="px-2 py-2 muted">@L.T("لا توجد تنبيهات.", "No notifications.")</div> }
+                    @if (lowStock > 0) { <a class="dropdown-item rounded" href="/Reports?type=lowstock"><span class="badge-x b-red">@lowStock</span> @L.T("أصناف وصلت لحد الطلب", "products at minimum stock")</a> }
+                    @if (draftSales > 0) { <a class="dropdown-item rounded" href="/Sales?status=Draft"><span class="badge-x b-amber">@draftSales</span> @L.T("فواتير بيع مسودة", "draft sales invoices")</a> }
+                    @if (draftPurch > 0) { <a class="dropdown-item rounded" href="/Purchases?status=Draft"><span class="badge-x b-amber">@draftPurch</span> @L.T("فواتير شراء مسودة", "draft purchase invoices")</a> }
+                </div>
+            </div>
+            <a class="lang-btn" href="/lang/@(L.IsAr ? "en" : "ar")?returnUrl=@Uri.EscapeDataString(returnUrl)">@(L.IsAr ? "English" : "العربية")</a>
+            <div class="dropdown">
+                <a href="#" class="user-chip text-decoration-none text-reset" data-bs-toggle="dropdown">
+                    <span class="av">@initial</span>
+                    <span class="meta"><span class="n d-block">@fullName</span><span class="r d-block">@L.Role(User.RoleName())</span></span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" href="/Account/ChangePassword">@L.T("تغيير كلمة المرور", "Change password")</a>
+                    <div class="dropdown-divider"></div>
+                    <form method="post" action="/Account/Logout" class="px-3">
+                        <button class="btn btn-sm btn-light-x w-100" type="submit"><svg class="ico"><use href="#i-power"/></svg>@L.T("تسجيل الخروج", "Sign out")</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <partial name="_Toasts" />
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <span>SALESFLOW ERP · @L.T("منظومة إدارة المبيعات والمخازن", "Sales & Inventory Management System") · v2.0</span>
+        <span>@L.T("تصميم وتطوير", "Designed & developed by") <b>@L.T("م. محمد أحمد منسي", "Eng. Mohamed Ahmed Mansy")</b> © @DateTime.Now.Year</span>
+    </footer>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

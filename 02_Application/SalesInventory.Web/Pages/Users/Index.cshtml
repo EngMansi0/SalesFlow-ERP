@@ -1,0 +1,69 @@
+@page
+@model SalesInventory.Web.Pages.Users.IndexModel
+@{ ViewData["Title"] = L.T("المستخدمون والصلاحيات", "Users & roles"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("كلمات المرور تُخزَّن مُشفّرة (Hash) ولا تظهر لأحد.", "Passwords are stored hashed and never shown.")</p></div></div>
+<div class="grid-2">
+    <div>
+        <div class="card-x mb-3">
+            <div class="table-wrap">
+                <table class="table-x">
+                    <thead><tr><th>@L.T("المستخدم", "User")</th><th>@L.T("الاسم", "Name")</th><th>@L.T("الدور", "Role")</th><th>@L.T("آخر دخول", "Last login")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model.List)
+                    {
+                        <tr>
+                            <td class="code">@u.UserName</td><td>@u.FullName</td><td><span class="badge-x b-blue">@L.Role(u.Role)</span></td>
+                            <td class="muted">@(u.LastLoginAt.HasValue ? L.DateTimeText(u.LastLoginAt.Value) : "—")</td>
+                            <td>@if (u.IsActive) { <span class="badge-x b-green">@L.T("نشط", "Active")</span> } else { <span class="badge-x b-gray">@L.T("موقوف", "Inactive")</span> }</td>
+                            <td><a class="btn btn-sm btn-light-x" href="?edit=@u.UserID"><svg class="ico"><use href="#i-edit"/></svg></a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-x">
+            <div class="card-head"><h3>@L.T("مصفوفة الصلاحيات", "Permission matrix")</h3></div>
+            <div class="table-wrap">
+                <table class="table-x small">
+                    @{
+                        var perms = new (string Ar, string En, string[] Roles)[]
+                        {
+                            ("الأصناف والمخازن", "Products & warehouses", Perms.ManageProducts),
+                            ("العملاء", "Customers", Perms.ManageCustomers),
+                            ("الموردون", "Suppliers", Perms.ManageSuppliers),
+                            ("إنشاء فاتورة بيع", "Create sales", Perms.CreateSales),
+                            ("ترحيل/إلغاء بيع", "Post/cancel sales", Perms.PostSales),
+                            ("المشتريات", "Purchasing", Perms.Purchase),
+                            ("المقبوضات", "Receipts", Perms.Receipts),
+                            ("المدفوعات", "Payments", Perms.Payments),
+                            ("تسويات المخزون", "Stock adjustments", Perms.AdjustStock)
+                        };
+                    }
+                    <thead><tr><th></th>@foreach (var r in Roles.All) { <th class="text-center">@L.Role(r)</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var p in perms)
+                    {
+                        <tr><td>@L.T(p.Ar, p.En)</td>@foreach (var r in Roles.All) { <td class="text-center">@(p.Roles.Contains(r) ? "✔" : "")</td> }</tr>
+                    }
+                    <tr><td class="muted">@L.T("العرض والتقارير", "View & reports")</td>@foreach (var r in Roles.All) { <td class="text-center">✔</td> }</tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card-x">
+        <div class="card-head"><h3>@(Model.Editing ? L.T("تعديل مستخدم", "Edit user") : L.T("مستخدم جديد", "New user"))</h3>@if (Model.Editing) { <a href="/Users">@L.T("إلغاء", "Cancel")</a> }</div>
+        <form method="post" asp-page-handler="Save" class="card-body-x">
+            <input type="hidden" asp-for="Input.Id" />
+            <div class="mb-3"><label class="form-label">@L.T("اسم الدخول", "User name")</label><input class="form-control" asp-for="Input.UserName" autocomplete="off" /><span asp-validation-for="Input.UserName" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">@L.T("الاسم الكامل", "Full name")</label><input class="form-control" asp-for="Input.FullName" /><span asp-validation-for="Input.FullName" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">@L.T("الدور", "Role")</label><select class="form-select" asp-for="Input.Role">@foreach (var r in Roles.All) { <option value="@r">@L.Role(r)</option> }</select></div>
+            <div class="mb-3"><label class="form-label">@(Model.Editing ? L.T("كلمة مرور جديدة (اتركها فارغة للإبقاء)", "New password (blank = keep)") : L.T("كلمة المرور", "Password"))</label><input class="form-control" asp-for="Input.Password" type="password" autocomplete="new-password" /><span asp-validation-for="Input.Password" class="text-danger"></span></div>
+            <div class="form-check mb-3"><input class="form-check-input" asp-for="Input.IsActive" /><label class="form-check-label" asp-for="Input.IsActive">@L.T("نشط", "Active")</label></div>
+            <button class="btn btn-primary" type="submit"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ", "Save")</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

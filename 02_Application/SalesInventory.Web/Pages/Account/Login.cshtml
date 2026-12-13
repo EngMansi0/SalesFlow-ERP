@@ -1,0 +1,67 @@
+@page
+@model SalesInventory.Web.Pages.Account.LoginModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L.T("تسجيل الدخول", "Sign in") · SALESFLOW ERP</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="@(L.IsAr ? "/lib/bootstrap/dist/css/bootstrap.rtl.min.css" : "/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="login-wrap">
+    <section class="login-side">
+        <div>
+            <div class="d-flex align-items-center gap-3">
+                <img src="~/images/logo.svg" width="52" height="52" alt="" />
+                <div>
+                    <div class="brand-name" style="font-size:22px">SALES<span>FLOW</span> ERP</div>
+                    <div class="brand-sub">@L.T("منظومة إدارة المبيعات والمخازن", "Sales & Inventory Management System")</div>
+                </div>
+            </div>
+            <h2>@L.T("كل عمليات البيع والشراء والمخزون في مكان واحد", "Sales, purchasing and stock in one place")</h2>
+            <p style="max-width:440px">@L.T("نظام ERP محلي متصل بقاعدة بيانات SQL Server، يحسب أرصدة المخزون من الحركات الفعلية ويُرحّل الفواتير داخل معاملات آمنة.", "A local ERP on SQL Server that computes stock from real movements and posts invoices inside safe transactions.")</p>
+            <div class="feat"><i></i>@L.T("فواتير بيع وشراء مع تحديث تلقائي للمخزون", "Sales & purchase invoices that update stock")</div>
+            <div class="feat"><i></i>@L.T("مقبوضات ومدفوعات وأرصدة عملاء وموردين", "Receipts, payments and party balances")</div>
+            <div class="feat"><i></i>@L.T("تقارير قابلة للطباعة والتصدير", "Printable and exportable reports")</div>
+        </div>
+        <div class="engineer">
+            <img src="~/images/engineer-avatar.jpg" alt="" />
+            <div>
+                <div class="n">@L.T("م. محمد أحمد منسي", "Eng. Mohamed Ahmed Mansy")</div>
+                <div style="font-size:12.5px">@L.T("تصميم وتطوير النظام", "System design & development")</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form">
+        <div class="login-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h4 fw-bold m-0">@L.T("تسجيل الدخول", "Sign in")</h1>
+                <a class="lang-btn" href="/lang/@(L.IsAr ? "en" : "ar")?returnUrl=/Account/Login">@(L.IsAr ? "English" : "العربية")</a>
+            </div>
+            @if (Model.Error != null)
+            {
+                <div class="toast-x toast-err">@L.T(Model.Error, Model.Error.StartsWith("أدخل") ? "Enter user name and password." : "Incorrect user name or password.")</div>
+            }
+            <form method="post" class="card-x card-body-x">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label" asp-for="UserName">@L.T("اسم المستخدم", "User name")</label>
+                    <input class="form-control" asp-for="UserName" autocomplete="username" autofocus />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Password">@L.T("كلمة المرور", "Password")</label>
+                    <input class="form-control" asp-for="Password" autocomplete="current-password" />
+                </div>
+                <button class="btn btn-primary w-100 justify-content-center py-2" type="submit">@L.T("دخول", "Sign in")</button>
+            </form>
+            <p class="muted mt-3 small text-center">SALESFLOW ERP v2.0 · @L.T("تصميم وتطوير م. محمد أحمد منسي", "by Eng. Mohamed Ahmed Mansy")</p>
+        </div>
+    </section>
+</div>
+</body>
+</html>

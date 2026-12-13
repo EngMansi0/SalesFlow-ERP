@@ -1,0 +1,81 @@
+@page
+@model SalesInventory.Web.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = L.T("التصنيفات", "Categories");
+    var canEdit = Model.Can(Perms.ManageProducts);
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("البيانات الأساسية", "Master data") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("تصنيف الأصناف لتسهيل البحث والتقارير.", "Group products for search and reporting.")</p></div>
+</div>
+
+<div class="grid-2">
+    <div class="card-x">
+        <div class="card-head">
+            <form method="get" class="filters">
+                <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("بحث بالكود أو الاسم", "Search code or name")" />
+                <select class="form-select" name="status">
+                    <option value="">@L.T("كل الحالات", "All")</option>
+                    <option value="active" selected="@(Model.Status == "active")">@L.T("نشط", "Active")</option>
+                    <option value="inactive" selected="@(Model.Status == "inactive")">@L.T("موقوف", "Inactive")</option>
+                </select>
+                <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+            </form>
+        </div>
+        @if (Model.Data.Items.Count == 0)
+        {
+            <partial name="_Empty" model="@L.T("لا توجد تصنيفات مطابقة.", "No matching categories.")" />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table-x">
+                    <thead><tr><th>@L.T("الكود", "Code")</th><th>@L.T("الاسم", "Name")</th><th>@L.T("الوصف", "Description")</th><th class="num">@L.T("الأصناف", "Products")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Data.Items)
+                    {
+                        <tr>
+                            <td class="code">@r.Code</td><td class="fw-semibold">@r.Name</td><td class="muted">@r.Description</td><td class="num">@r.Products</td>
+                            <td>@if (r.Active) { <span class="badge-x b-green">@L.T("نشط", "Active")</span> } else { <span class="badge-x b-gray">@L.T("موقوف", "Inactive")</span> }</td>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <div class="row-actions">
+                                        <a class="btn btn-sm btn-light-x" href="?edit=@r.Id"><svg class="ico"><use href="#i-edit"/></svg>@L.T("تعديل", "Edit")</a>
+                                        <form method="post" asp-page-handler="Toggle" asp-route-id="@r.Id" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-p="@Model.P">
+                                            <button class="btn btn-sm btn-light-x" type="submit" data-confirm="@L.T("تأكيد تغيير حالة التصنيف؟", "Change category status?")">@(r.Active ? L.T("إيقاف", "Deactivate") : L.T("تفعيل", "Activate"))</button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+        }
+    </div>
+
+    <div class="card-x">
+        <div class="card-head"><h3>@(Model.Editing ? L.T("تعديل تصنيف", "Edit category") : L.T("تصنيف جديد", "New category"))</h3>@if (Model.Editing) { <a href="/Categories">@L.T("إلغاء", "Cancel")</a> }</div>
+        <div class="card-body-x">
+            @if (!canEdit)
+            {
+                <p class="muted m-0">@L.T("صلاحيتك للعرض فقط.", "You have view-only access.")</p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Save">
+                    <input type="hidden" asp-for="Input.Id" />
+                    <div class="mb-3"><label class="form-label">@L.T("الكود", "Code")</label><input class="form-control" asp-for="Input.Code" /><span asp-validation-for="Input.Code" class="text-danger"></span></div>
+                    <div class="mb-3"><label class="form-label">@L.T("اسم التصنيف", "Name")</label><input class="form-control" asp-for="Input.Name" /><span asp-validation-for="Input.Name" class="text-danger"></span></div>
+                    <div class="mb-3"><label class="form-label">@L.T("الوصف", "Description")</label><textarea class="form-control" asp-for="Input.Description" rows="2"></textarea></div>
+                    <div class="form-check mb-3"><input class="form-check-input" asp-for="Input.IsActive" /><label class="form-check-label" asp-for="Input.IsActive">@L.T("نشط", "Active")</label></div>
+                    <button class="btn btn-primary" type="submit"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ", "Save")</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

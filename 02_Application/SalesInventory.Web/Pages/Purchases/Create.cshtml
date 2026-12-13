@@ -1,0 +1,75 @@
+@page
+@model SalesInventory.Web.Pages.Purchases.CreateModel
+@{
+    ViewData["Title"] = L.T("فاتورة شراء جديدة", "New purchase invoice");
+    var lines = Model.Input.Lines.Count > 0 ? Model.Input.Lines : new List<InvoiceLineInput> { new() };
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / <a href="/Purchases">@L.T("فواتير الشراء", "Purchase invoices")</a> / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("الإجماليات تُعرض هنا للمعاينة فقط، والحساب النهائي يتم على الخادم.", "Totals here are a preview; the server recalculates them.")</p></div></div>
+
+<form method="post" id="invForm" data-kind="purchase">
+    <div class="card-x mb-3">
+        <div class="card-body-x row g-3">
+            <div class="col-md-4"><label class="form-label">@L.T("المورد", "Supplier")</label>
+                <select class="form-select" asp-for="Input.PartyID" asp-items="Model.PartyList" required><option value="">@L.T("— اختر —", "— select —")</option></select></div>
+            <div class="col-md-3"><label class="form-label">@L.T("المخزن", "Warehouse")</label>
+                <select class="form-select" asp-for="Input.WarehouseID" asp-items="Model.WarehouseList" required></select></div>
+            <div class="col-md-2"><label class="form-label">@L.T("التاريخ", "Date")</label><input class="form-control" asp-for="Input.InvoiceDate" type="date" required /></div>
+            <div class="col-md-3"><label class="form-label">@L.T("ملاحظات", "Notes")</label><input class="form-control" asp-for="Input.Notes" maxlength="500" /></div>
+        </div>
+    </div>
+
+    <div class="card-x mb-3">
+        <div class="card-head"><h3>@L.T("بنود الفاتورة", "Lines")</h3><button type="button" class="btn btn-sm btn-teal" id="addLine"><svg class="ico"><use href="#i-plus"/></svg>@L.T("إضافة بند", "Add line")</button></div>
+        <div class="table-wrap">
+            <table class="table-x lines-table">
+                <thead><tr><th style="min-width:260px">@L.T("الصنف", "Product")</th><th class="num">@L.T("المتاح", "Available")</th><th style="width:120px">@L.T("الكمية", "Qty")</th><th style="width:140px">@L.T("سعر الشراء", "Unit price")</th><th style="width:120px">@L.T("خصم البند", "Discount")</th><th class="num">@L.T("الإجمالي", "Total")</th><th></th></tr></thead>
+                <tbody id="lines">
+                @for (var i = 0; i < lines.Count; i++)
+                {
+                    <tr class="line">
+                        <td><select class="form-select f-prod" name="Input.Lines[@i].ProductID">
+                            <option value="0">@L.T("— اختر صنفًا —", "— select product —")</option>
+                            @foreach (var p in Model.ProductOptions) { <option value="@p.Id" data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@p.Stock.ToString(System.Globalization.CultureInfo.InvariantCulture)" selected="@(p.Id == lines[i].ProductID)">@p.Code · @p.Name</option> }
+                        </select></td>
+                        <td class="num f-stock muted">—</td>
+                        <td><input class="form-control f-qty" name="Input.Lines[@i].Quantity" type="number" step="0.001" min="0.001" value="@(lines[i].Quantity == 0 ? "1" : lines[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))" /></td>
+                        <td><input class="form-control f-price" name="Input.Lines[@i].UnitPrice" type="number" step="0.01" min="0" value="@lines[i].UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
+                        <td><input class="form-control f-disc" name="Input.Lines[@i].DiscountAmount" type="number" step="0.01" min="0" value="@lines[i].DiscountAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
+                        <td class="num f-total fw-semibold">0.00</td>
+                        <td><button type="button" class="btn btn-sm btn-light-x f-del" title="@L.T("حذف البند", "Remove")"><svg class="ico"><use href="#i-trash"/></svg></button></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-x card-body-x">
+            <p class="muted mb-2">@L.T("قواعد الفاتورة:", "Invoice rules:")</p>
+            <ul class="muted small mb-0">
+                <li>@L.T("عند الترحيل تُضاف الكميات إلى رصيد المخزن المختار بحركة شراء.", "Posting adds the quantities to the chosen warehouse as purchase movements.")</li>
+                <li>@L.T("المسودة لا تؤثر على المخزون حتى تُرحّل.", "A draft does not affect stock until posted.")</li>
+                <li>@L.T("الخصم لا يتجاوز قيمة البند أو إجمالي الفاتورة.", "Discounts cannot exceed the line or invoice value.")</li>
+            </ul>
+        </div>
+        <div class="card-x card-body-x">
+            <div class="totals-box">
+                <div><span>@L.T("إجمالي البنود", "Subtotal")</span><b id="tSub">0.00</b></div>
+                <div><span>@L.T("خصم الفاتورة", "Invoice discount")</span><input class="form-control form-control-sm" style="max-width:130px" asp-for="Input.DiscountAmount" type="number" step="0.01" min="0" id="fDisc" /></div>
+                <div><span>@L.T("نسبة الضريبة %", "Tax rate %")</span><input class="form-control form-control-sm" style="max-width:130px" asp-for="Input.TaxRate" type="number" step="0.01" min="0" max="100" id="fTax" /></div>
+                <div><span>@L.T("قيمة الضريبة", "Tax")</span><b id="tTax">0.00</b></div>
+                <div class="grand"><span>@L.T("الإجمالي النهائي", "Grand total")</span><b id="tTotal">0.00</b></div>
+            </div>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button class="btn btn-light-x" type="submit" name="mode" value="draft"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ كمسودة", "Save draft")</button>
+                @if (Model.Can(Perms.Purchase))
+                {
+                    <button class="btn btn-primary" type="submit" name="mode" value="post" data-confirm="@L.T("حفظ الفاتورة وترحيلها؟ سيتم إضافة الكميات إلى المخزون.", "Save and post? Stock will be increased.")"><svg class="ico"><use href="#i-check"/></svg>@L.T("حفظ وترحيل", "Save & post")</button>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts { <script src="~/js/invoice.js" asp-append-version="true"></script> }

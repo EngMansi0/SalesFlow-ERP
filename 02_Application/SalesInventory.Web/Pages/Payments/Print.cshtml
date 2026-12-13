@@ -1,0 +1,40 @@
+@page "{id:int}"
+@model SalesInventory.Web.Pages.Payments.PrintModel
+@{
+    Layout = "_PrintLayout";
+    var r = Model.R;
+    ViewData["Title"] = r.PaymentNumber;
+    ViewData["DocTitle"] = L.T("سند صرف نقدية", "Payment Voucher");
+    ViewData["DocNumber"] = r.PaymentNumber;
+}
+<div class="doc-meta">
+    <div>
+        <div class="k">@L.T("صرفنا إلى السيد / السادة", "Paid to")</div>
+        <div class="v fw-bold fs-5">@r.PurchaseInvoice.Supplier.SupplierName</div>
+        <div class="muted small">@r.PurchaseInvoice.Supplier.SupplierCode</div>
+    </div>
+    <div>
+        <div><span class="k">@L.T("التاريخ:", "Date:")</span> @L.Date(r.PaymentDate)</div>
+        <div><span class="k">@L.T("طريقة الدفع:", "Method:")</span> @L.Method(r.PaymentMethod)</div>
+        <div><span class="k">@L.T("عن فاتورة:", "For invoice:")</span> @r.PurchaseInvoice.InvoiceNumber</div>
+    </div>
+</div>
+<table class="doc-table">
+    <thead><tr><th>@L.T("البيان", "Description")</th><th class="num">@L.T("المبلغ", "Amount")</th></tr></thead>
+    <tbody>
+        <tr><td>@L.T("سداد من قيمة فاتورة الشراء", "Payment toward purchase invoice") @r.PurchaseInvoice.InvoiceNumber @(r.Notes != null ? " — " + r.Notes : "")</td><td class="num big-amount">@L.Money(r.Amount) @L.Currency</td></tr>
+    </tbody>
+</table>
+<div class="doc-bottom">
+    <div class="doc-notes"></div>
+    <table class="doc-totals">
+        <tr><td>@L.T("إجمالي الفاتورة", "Invoice total")</td><td class="num">@L.Money(r.PurchaseInvoice.TotalAmount)</td></tr>
+        <tr class="grand"><td>@L.T("المبلغ المصروف", "Amount paid")</td><td class="num">@L.Money(r.Amount)</td></tr>
+        <tr><td>@L.T("المتبقي على الفاتورة", "Remaining balance")</td><td class="num">@L.Money(Model.Remaining)</td></tr>
+    </table>
+</div>
+<div class="sig-row">
+    <div class="sig">@L.T("توقيع أمين الخزينة", "Cashier")</div>
+    <div class="sig">@L.T("توقيع المستلم", "Supplier")</div>
+    <div class="sig">@L.T("الختم", "Stamp")</div>
+</div>

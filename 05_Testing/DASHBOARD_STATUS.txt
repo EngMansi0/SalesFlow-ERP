@@ -1,0 +1,11 @@
+﻿Dashboard UI - Initial Version
+
+The displayed numbers and transactions are DEMO DATA.
+They are not stored in SQL Server.
+
+Next development stage:
+1. Create SQL Server database.
+2. Create products and customers tables.
+3. Connect ASP.NET Core to SQL Server.
+4. Replace demo values with live database queries.
+5. Implement sales and purchase workflows.

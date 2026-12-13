@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="@L.Code" dir="@L.Dir">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="@(L.IsAr ? "/lib/bootstrap/dist/css/bootstrap.rtl.min.css" : "/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="print-body">
+    <div class="print-toolbar">
+        <button class="btn btn-primary" type="button" onclick="window.print()">@L.T("طباعة", "Print")</button>
+        <button class="btn btn-light-x" type="button" onclick="window.close()">@L.T("إغلاق", "Close")</button>
+        <a class="btn btn-light-x" href="/lang/@(L.IsAr ? "en" : "ar")?returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)">@(L.IsAr ? "English" : "العربية")</a>
+    </div>
+    <div class="print-doc">
+        <div class="doc-head">
+            <div class="d-flex align-items-center gap-3">
+                <div class="logo-box"><img src="~/images/logo.svg" alt="" /></div>
+                <div>
+                    <div class="fw-bold fs-5">SALESFLOW ERP</div>
+                    <div class="muted small">@L.T("منظومة إدارة المبيعات والمخازن", "Sales & Inventory Management System")</div>
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="doc-title">@ViewData["DocTitle"]</div>
+                <div class="code">@ViewData["DocNumber"]</div>
+            </div>
+        </div>
+        @RenderBody()
+        <div class="doc-foot muted small">SALESFLOW ERP · @L.T("تصميم وتطوير م. محمد أحمد منسي", "Developed by Eng. Mohamed Ahmed Mansy") · @L.T("طُبع في", "Printed") @L.DateTimeText(DateTime.Now)</div>
+    </div>
+</body>
+</html>

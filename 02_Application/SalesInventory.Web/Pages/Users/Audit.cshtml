@@ -1,0 +1,31 @@
+@page
+@model SalesInventory.Web.Pages.Users.AuditModel
+@{ ViewData["Title"] = L.T("سجل العمليات", "Audit log"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("كل عملية مهمة مسجلة باسم المستخدم ووقت التنفيذ.", "Every critical operation with user and time.")</p></div></div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("المستخدم، العملية أو الجدول", "User, action or entity")" />
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد عمليات.", "No entries.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>#</th><th>@L.T("الوقت", "Time")</th><th>@L.T("المستخدم", "User")</th><th>@L.T("العملية", "Action")</th><th>@L.T("الجدول", "Entity")</th><th>@L.T("المعرّف", "ID")</th><th>@L.T("تفاصيل", "Details")</th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Data.Items)
+                {
+                    <tr><td class="muted">@a.AuditLogID</td><td>@L.DateTimeText(a.CreatedAt)</td><td class="code">@a.UserName</td>
+                        <td><span class="badge-x @(a.Action == "LoginFailed" ? "b-red" : a.Action is "Post" or "Receipt" or "Payment" ? "b-green" : "b-blue")">@a.Action</span></td>
+                        <td>@a.EntityName</td><td class="code">@a.EntityID</td><td class="muted">@a.Details</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

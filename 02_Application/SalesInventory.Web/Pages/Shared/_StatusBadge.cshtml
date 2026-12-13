@@ -1,0 +1,5 @@
+@model string
+@{
+    var cls = Model switch { "Posted" => "b-green", "Draft" => "b-amber", "Cancelled" => "b-red", _ => "b-gray" };
+}
+<span class="badge-x @cls">@L.Status(Model)</span>

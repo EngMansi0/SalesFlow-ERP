@@ -1,0 +1,31 @@
+@page
+@model SearchModel
+@{
+    ViewData["Title"] = L.T("نتائج البحث", "Search results");
+    string Kind(string k) => k switch
+    {
+        "product" => L.T("صنف", "Product"), "customer" => L.T("عميل", "Customer"), "supplier" => L.T("مورد", "Supplier"),
+        "sale" => L.T("فاتورة بيع", "Sales invoice"), "purchase" => L.T("فاتورة شراء", "Purchase invoice"),
+        "receipt" => L.T("سند قبض", "Receipt"), "payment" => L.T("سند صرف", "Payment"), _ => k
+    };
+}
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>«@Model.Q»</p></div></div>
+<div class="card-x">
+    @if (Model.Q.Length < 2)
+    {
+        <partial name="_Empty" model="@L.T("اكتب حرفين على الأقل في مربع البحث.", "Type at least two characters.")" />
+    }
+    else if (Model.Hits.Count == 0)
+    {
+        <partial name="_Empty" model="@L.T("لا توجد نتائج.", "No results.")" />
+    }
+    else
+    {
+        <table class="table-x">
+            @foreach (var h in Model.Hits)
+            {
+                <tr><td style="width:140px"><span class="badge-x b-blue">@Kind(h.Kind)</span></td><td><a class="fw-semibold" href="@h.Url">@h.Title</a></td><td class="muted">@h.Sub</td></tr>
+            }
+        </table>
+    }
+</div>

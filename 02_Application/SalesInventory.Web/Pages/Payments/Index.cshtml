@@ -1,0 +1,40 @@
+@page
+@model SalesInventory.Web.Pages.Payments.IndexModel
+@{ ViewData["Title"] = L.T("مدفوعات الموردين", "Supplier payments"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("المشتريات", "Purchasing") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("سندات الصرف المرتبطة بفواتير الشراء المُرحّلة.", "Payments linked to posted purchase invoices.")</p></div>
+    @if (Model.Can(Perms.Payments)) { <div class="head-actions"><a class="btn btn-primary" href="/Payments/Create"><svg class="ico"><use href="#i-plus"/></svg>@L.T("سند صرف جديد", "New payment")</a></div> }
+</div>
+<div class="kpi-grid">
+    <div class="card-x kpi"><div class="ic ic-teal"><svg class="ico"><use href="#i-wallet"/></svg></div><div><div class="lbl">@L.T("إجمالي المسدّد (حسب الفلتر)", "Paid (filtered)")</div><div class="val">@L.Money(Model.Sum)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-amber"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="lbl">@L.T("مستحق للموردين (فواتير)", "Payable on invoices")</div><div class="val">@L.Money(Model.Outstanding)</div></div></div>
+</div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("رقم السند، الفاتورة أو المورد", "Voucher, invoice or supplier")" />
+            <select class="form-select" name="method"><option value="">@L.T("كل الطرق", "All methods")</option>@foreach (var m in PaymentService.Methods) { <option value="@m" selected="@(Model.Method == m)">@L.Method(m)</option> }</select>
+            <input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+            <input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد سندات.", "No payments.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("رقم السند", "Number")</th><th>@L.T("التاريخ", "Date")</th><th>@L.T("الفاتورة", "Invoice")</th><th>@L.T("المورد", "Supplier")</th><th>@L.T("الطريقة", "Method")</th><th class="num">@L.T("المبلغ", "Amount")</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Data.Items)
+                {
+                    <tr><td class="code">@r.Number</td><td>@L.Date(r.Date)</td><td class="code"><a href="/Purchases/Details/@r.InvoiceId">@r.Invoice</a></td><td>@r.Party</td><td>@L.Method(r.Method)</td><td class="num fw-semibold">@L.Money(r.Amount)</td>
+                        <td><a class="btn btn-sm btn-light-x" href="/Payments/Print/@r.Id" target="_blank"><svg class="ico"><use href="#i-print"/></svg></a></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

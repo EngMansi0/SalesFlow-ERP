@@ -1,0 +1,49 @@
+@page
+@model SalesInventory.Web.Pages.Reports.IndexModel
+@{
+    ViewData["Title"] = L.T("التقارير", "Reports");
+    var icons = new Dictionary<string, string> { ["sales"] = "i-cart", ["purchases"] = "i-receipt", ["inventory"] = "i-layers", ["movements"] = "i-swap", ["customers"] = "i-users", ["suppliers"] = "i-truck", ["performance"] = "i-chart", ["lowstock"] = "i-alert", ["profit"] = "i-wallet" };
+    var qs = $"type={Model.Type}&from={Model.From:yyyy-MM-dd}&to={Model.To:yyyy-MM-dd}";
+}
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @ViewData["Title"]</div>
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>@L.T("كل التقارير محسوبة مباشرة من قاعدة البيانات، ويمكن طباعتها أو حفظها PDF أو تصديرها إلى Excel.", "All reports are computed live; print, save as PDF or export to Excel.")</p></div></div>
+
+<div class="report-tiles mb-3">
+    @foreach (var k in ReportService.Keys)
+    {
+        <a class="card-x report-tile @(Model.Type == k ? "active" : "")" href="?type=@k&from=@Model.From?.ToString("yyyy-MM-dd")&to=@Model.To?.ToString("yyyy-MM-dd")">
+            <svg class="ico"><use href="#@icons[k]"/></svg><span>@Model.Title(k)</span>
+        </a>
+    }
+</div>
+
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <select class="form-select" name="type">
+                <option value="">@L.T("— اختر التقرير —", "— choose report —")</option>
+                @foreach (var k in ReportService.Keys) { <option value="@k" selected="@(Model.Type == k)">@Model.Title(k)</option> }
+            </select>
+            <input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+            <input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+            <button class="btn btn-primary" type="submit">@L.T("عرض", "Show")</button>
+        </form>
+        @if (Model.Result != null)
+        {
+            <div class="d-flex gap-2">
+                <a class="btn btn-light-x" href="/Reports/Print?@qs" target="_blank"><svg class="ico"><use href="#i-print"/></svg>@L.T("طباعة / PDF", "Print / PDF")</a>
+                <a class="btn btn-teal" href="?handler=Csv&@qs"><svg class="ico"><use href="#i-download"/></svg>Excel (CSV)</a>
+            </div>
+        }
+    </div>
+    @if (Model.Result == null)
+    {
+        <partial name="_Empty" model="@L.T("اختر تقريرًا من الأعلى.", "Pick a report above.")" />
+    }
+    else
+    {
+        <div class="card-body-x pb-0"><h3 class="h5 fw-bold mb-1">@Model.Result.Title</h3>
+            @if (Model.Result.Note != null) { <p class="muted small mb-2">@Model.Result.Note</p> }</div>
+        <partial name="_ReportTable" model="Model.Result" />
+    }
+</div>

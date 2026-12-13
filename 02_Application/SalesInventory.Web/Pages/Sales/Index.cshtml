@@ -1,0 +1,48 @@
+@page
+@model SalesInventory.Web.Pages.Sales.IndexModel
+@{ ViewData["Title"] = L.T("فواتير البيع", "Sales invoices"); }
+<div class="crumbs"><a href="/">@L.T("الرئيسية", "Home")</a> / @L.T("المبيعات", "Sales") / @ViewData["Title"]</div>
+<div class="page-head">
+    <div><h1>@ViewData["Title"]</h1><p>@L.T("سجل المبيعات. الفاتورة المُرحّلة تخصم الكميات من المخزون.", "Sales history. Posted invoices reduce stock.")</p></div>
+    @if (Model.Can(Perms.CreateSales)) { <div class="head-actions"><a class="btn btn-primary" href="/Sales/Create"><svg class="ico"><use href="#i-plus"/></svg>@L.T("فاتورة بيع جديدة", "New sales invoice")</a></div> }
+</div>
+<div class="kpi-grid">
+    <div class="card-x kpi"><div class="ic ic-blue"><svg class="ico"><use href="#i-cart"/></svg></div><div><div class="lbl">@L.T("إجمالي المُرحّل (حسب الفلتر)", "Posted total (filtered)")</div><div class="val">@L.Money(Model.SumTotal)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-teal"><svg class="ico"><use href="#i-cash"/></svg></div><div><div class="lbl">@L.T("المحصّل", "Collected")</div><div class="val">@L.Money(Model.SumPaid)</div></div></div>
+    <div class="card-x kpi"><div class="ic ic-amber"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="lbl">@L.T("المتبقي", "Outstanding")</div><div class="val">@L.Money(Model.SumTotal - Model.SumPaid)</div></div></div>
+</div>
+<div class="card-x">
+    <div class="card-head">
+        <form method="get" class="filters">
+            <input class="form-control" name="q" value="@Model.Q" placeholder="@L.T("رقم الفاتورة أو العميل", "Number or customer")" />
+            <select class="form-select" name="status">
+                <option value="">@L.T("كل الحالات", "All statuses")</option>
+                @foreach (var s in new[] { "Draft", "Posted", "Cancelled" }) { <option value="@s" selected="@(Model.Status == s)">@L.Status(s)</option> }
+            </select>
+            <input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" title="@L.T("من", "From")" />
+            <input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" title="@L.T("إلى", "To")" />
+            <button class="btn btn-light-x" type="submit"><svg class="ico"><use href="#i-search"/></svg>@L.T("بحث", "Search")</button>
+        </form>
+    </div>
+    @if (Model.Data.Items.Count == 0) { <partial name="_Empty" model="@L.T("لا توجد فواتير مطابقة.", "No matching invoices.")" /> }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-x">
+                <thead><tr><th>@L.T("رقم الفاتورة", "Number")</th><th>@L.T("التاريخ", "Date")</th><th>@L.T("العميل", "Customer")</th><th>@L.T("المخزن", "Warehouse")</th><th class="num">@L.T("الإجمالي", "Total")</th><th class="num">@L.T("المدفوع", "Paid")</th><th>@L.T("الحالة", "Status")</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Data.Items)
+                {
+                    <tr>
+                        <td class="code"><a href="/Sales/Details/@r.Id">@r.Number</a></td><td>@L.Date(r.Date)</td><td>@r.Party</td><td class="muted">@r.Warehouse</td>
+                        <td class="num fw-semibold">@L.Money(r.Total)</td><td class="num">@L.Money(r.Paid)</td>
+                        <td><partial name="_StatusBadge" model="r.Status" />@if (r.Status == "Posted" && r.Paid >= r.Total) { <span class="badge-x b-blue ms-1">@L.T("مسددة", "Paid")</span> }</td>
+                        <td><div class="row-actions"><a class="btn btn-sm btn-light-x" href="/Sales/Details/@r.Id"><svg class="ico"><use href="#i-eye"/></svg></a><a class="btn btn-sm btn-light-x" href="/Sales/Print/@r.Id" target="_blank"><svg class="ico"><use href="#i-print"/></svg></a></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="(Model.Data.Page, Model.Data.Pages, Model.Data.Total)" />
+    }
+</div>

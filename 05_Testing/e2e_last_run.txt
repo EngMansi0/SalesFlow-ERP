@@ -1,0 +1,45 @@
+PASS Login with admin
+PASS Login rejected with wrong password
+PASS Anonymous user redirected to login
+PASS Create category
+PASS Duplicate category code rejected
+PASS Create customer
+PASS Invalid customer (bad email, negative balance) rejected
+PASS Create supplier
+PASS Create product
+PASS Negative price rejected
+PASS Opening balance movement  [stock=10.0]
+PASS Adjustment out beyond stock rejected
+PASS Purchase invoice posted  [500.00|70.00|570.00|Posted]
+PASS Purchase totals computed on server (500 + 14% = 570)  [500.00|70.00|570.00|Posted]
+PASS Purchase increased stock by 5  [10.0 -> 15.0]
+PASS One stock movement per product for the purchase
+PASS Sales invoice posted with correct totals (440-20+58.80=478.80)  [440.00|20.00|58.80|478.80|Posted]
+PASS Sale reduced stock by 3  [15.0 -> 12.0]
+PASS Sale beyond available stock refused  [الرصيد غير كافٍ للصنف «Test Product XIRG»: المتاح 12 والمطلوب 9999.]
+PASS Rollback: no invoice and no movement left behind
+PASS Line discount larger than line value refused
+PASS Negative quantity refused
+PASS Draft saved without touching stock
+PASS Posting a draft reduces stock
+PASS Posting twice does not duplicate movements
+PASS Partial receipt recorded
+PASS Over-payment refused
+PASS Invoice fully settled
+PASS Cannot cancel an invoice that has receipts
+PASS Supplier payment recorded
+PASS Cancelling posted sale returns stock
+PASS Create SalesEmployee user (password stored hashed)
+PASS Sales employee can sign in
+PASS Sales employee blocked from Users admin
+PASS Sales employee blocked from purchase creation
+PASS Sales employee cannot post invoices (Forbid)
+PASS Sales employee can save a draft
+PASS CSRF: POST without token rejected
+PASS Audit log records the operations
+PASS Data integrity: no negative stock anywhere
+PASS Data integrity: stored totals match items
+PASS Cleanup: test products hold no stock
+PASS Cleanup: test master records deactivated
+
+RESULT: 43/43 passed
