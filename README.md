@@ -179,6 +179,7 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 - **الجداول:** Categories, Units, Products, Warehouses, Customers, Suppliers, SalesInvoices, SalesInvoiceItems, SalesReceipts, PurchaseInvoices, PurchaseInvoiceItems, PurchasePayments, StockMovements, AppUsers, AuditLogs, SchemaVersion.
 - **التثبيت اليدوي من SSMS (بديل setup.ps1):** أنشئ قاعدة باسم `SalesInventoryDB`، ثم شغّل داخلها بالترتيب: `01_CreateSchema.sql` ← `02_SchemaV2_UsersAudit.sql` ← `03_LoadCompanyData.sql`.
 - رسم الـ ERD والـ ERS وشرح كل الجداول موجود في ملف التسليم: [`04_Delivery/SalesFlow_ERP_DB1_Delivery.pdf`](04_Delivery/SalesFlow_ERP_DB1_Delivery.pdf).
+- شرح مبسط للـ ERD والـ ERS وسكريبت SQL مع أسئلة المناقشة: [`04_Delivery/SalesFlow_DB_Explained.pdf`](04_Delivery/SalesFlow_DB_Explained.pdf).
 - توثيق تفصيلي: [`01_Documentation/DATABASE_ARCHITECTURE.md`](01_Documentation/DATABASE_ARCHITECTURE.md).
 
 > ⚠️ ملف `05_Testing/e2e_test.py` اختبار آلي يضيف سجلات اختبار، فلا تشغله على قاعدة البيانات الحقيقية.
